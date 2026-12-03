@@ -12,6 +12,9 @@ orig-package-cpu := replace_regex(`npm pkg get cpu`, "\\{}", "")
 native-triple := (arch() + vendor + "-" + os() + build)
 native-vscode-platform := (vsc-os + "-" + vsc-arch)
 
+# Version of the Dioxus CLI (`dx`) used to build trigger-flow-ui-rs.
+dx-version := "0.7.9"
+
 default triple=native-triple:
     @echo "{{ package-name }}"
     @just --list
@@ -21,17 +24,11 @@ pr triple=native-triple: init fmt lint (build triple) test (package triple)
 
 init: init-trigger-flow-ui init-rust init-root
 
-check-fmt: check-fmt-rust
+check-fmt: check-fmt-trigger-flow-ui check-fmt-rust
 
-#check-fmt: lint-trigger-flow-ui check-fmt-rust
+fmt: fmt-trigger-flow-ui fmt-rust
 
-fmt: fmt-rust
-
-#fmt: fmt-trigger-flow-ui fmt-rust
-
-lint: lint-rust
-
-#lint: lint-trigger-flow-ui lint-rust
+lint: lint-trigger-flow-ui lint-rust
 
 
 build triple=native-triple: build-trigger-flow-ui (build-rust triple)
@@ -40,13 +37,11 @@ build-release triple=native-triple:
     just build-release-trigger-flow-ui
     just build-release-rust {{ triple }}
 
-test: test-rust
+test: test-trigger-flow-ui test-rust
 
 test-cov: test-cov-rust
 
-sbom: sbom-rust sbom-root
-
-#sbom: sbom-trigger-flow-ui sbom-rust sbom-root
+sbom: sbom-trigger-flow-ui sbom-rust sbom-root
 
 pre-package triple=native-triple target-dir="": pre-package-trigger-flow-ui (pre-package-rust triple)
     {{ if target-dir != "" { "rm -r " + target-dir + "/bin" + "/*" } else { "" } }}
@@ -73,12 +68,19 @@ packaging-cleanup:
 init-root:
     npm install --devDependencies
 
-# Initialize the trigger-flow-ui project
+# Initialize the trigger-flow-ui project (Dioxus/WASM)
 [group("init")]
 [group("trigger-flow-ui")]
-[working-directory: 'trigger-flow-ui']
+[working-directory: 'trigger-flow-ui-rs']
 init-trigger-flow-ui:
-    npm install --devDependencies
+    rustup target add wasm32-unknown-unknown
+    cargo check --target wasm32-unknown-unknown
+
+# Install the Dioxus CLI (dx) used to bundle trigger-flow-ui-rs (no-op if already installed)
+[group("init")]
+[group("trigger-flow-ui")]
+install-dx:
+    cargo install dioxus-cli --version {{ dx-version }} --locked
 
 # Initialize all rust projects
 [group("init")]
@@ -90,6 +92,13 @@ init-rust:
 # CHECK-FMT ####################################################################
 ################################################################################
 
+# trigger-flow-ui
+[group("check-fmt")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+check-fmt-trigger-flow-ui:
+    cargo fmt --check
+
 # Rust
 [group("check-fmt")]
 [group("rust")]
@@ -100,11 +109,11 @@ check-fmt-rust:
 # FMT ##########################################################################
 ################################################################################
 # trigger-flow-ui
-#[group("fmt")]
-#[group("trigger-flow-ui")]
-#[working-directory: 'trigger-flow-ui']
-#fmt-trigger-flow-ui: init-trigger-flow-ui
-#    npx eslint --fix --fix-type layout
+[group("fmt")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+fmt-trigger-flow-ui:
+    cargo fmt
 
 # Rust
 [group("fmt")]
@@ -116,11 +125,11 @@ fmt-rust:
 # LINT #########################################################################
 ################################################################################
 # trigger-flow-ui
-#[group("check-fmt")]
-#[group("lint")]
-#[working-directory: 'trigger-flow-ui']
-#lint-trigger-flow-ui: init-trigger-flow-ui
-#    npx eslint
+[group("lint")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+lint-trigger-flow-ui: init-trigger-flow-ui
+    cargo clippy --target wasm32-unknown-unknown
 
 # Rust
 [group("lint")]
@@ -135,9 +144,9 @@ lint-rust: init-root
 # trigger-flow-ui
 [group("build")]
 [group("trigger-flow-ui")]
-[working-directory: 'trigger-flow-ui']
-build-trigger-flow-ui: init-trigger-flow-ui
-    npx ng build
+[working-directory: 'trigger-flow-ui-rs']
+build-trigger-flow-ui: init-trigger-flow-ui install-dx
+    dx build
 
 # Rust
 [group("build")]
@@ -151,9 +160,9 @@ build-rust triple=native-triple:
 # trigger-flow-ui
 [group("build-release")]
 [group("trigger-flow-ui")]
-[working-directory: 'trigger-flow-ui']
-build-release-trigger-flow-ui: init-trigger-flow-ui
-    npx ng build --configuration production
+[working-directory: 'trigger-flow-ui-rs']
+build-release-trigger-flow-ui: init-trigger-flow-ui install-dx
+    dx build --release
 
 # Rust
 [group("build-release")]
@@ -177,11 +186,11 @@ build-release-dev triple=native-triple:
 # TEST #########################################################################
 ################################################################################
 # trigger-flow-ui
-#[group("test")]
-#[group("trigger-flow-ui")]
-#[working-directory: 'trigger-flow-ui']
-#test-trigger-flow-ui: init-trigger-flow-ui
-#    npx ng test # need chrome instance...
+[group("test")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+test-trigger-flow-ui:
+    cargo test
 
 # Rust
 [group("rust")]
@@ -224,11 +233,11 @@ sbom-root: init-root
     npx @cyclonedx/cyclonedx-npm --output-format JSON --package-lock-only --output-reproducible --output-file root.npm.cdx.json
 
 # trigger-flow-ui
-#[group("sbom")]
-#[group("trigger-flow-ui")]
-#[working-directory: 'trigger-flow-ui']
-#sbom-trigger-flow-ui: init-trigger-flow-ui
-#    npx @cyclonedx/cyclonedx-npm --output-format JSON --package-lock-only --output-reproducible --output-file trigger-flow-ui.npm.cdx.json
+[group("sbom")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+sbom-trigger-flow-ui:
+    cargo cyclonedx --format json --describe crate -vvv
 
 # Rust
 [group("rust")]
@@ -245,12 +254,12 @@ prep-package:
     -mkdir -p bin
 
 # Build must be run first. Not a hard requirement here because we don't want to build
-# again in CI
+# again in CI. kic-trigger-flow serves the UI from `bin/browser/index.html`.
 [group("package")]
 [group("trigger-flow-ui")]
-[working-directory: 'trigger-flow-ui']
+[working-directory: 'trigger-flow-ui-rs']
 pre-package-trigger-flow-ui: prep-package
-    cp -r dist/trigger-flow-ui/* ../bin
+    cp -r target/dx/trigger-flow-ui-rs/release/web/public ../bin/browser
 
 # Build must be run first. Not a hard requirement here because we don't want to build
 # again in CI

@@ -1,5 +1,8 @@
 [workspace]
 members = ["kic-trigger-flow", "trigger-flow-manager"]
+# The web UI is a wasm32-only Dioxus crate built with `dx`; it keeps its own
+# lockfile/target dir so native builds don't pull in wasm-only dependencies.
+exclude = ["trigger-flow-ui-rs"]
 resolver = "2"
 
 [workspace.dependencies]

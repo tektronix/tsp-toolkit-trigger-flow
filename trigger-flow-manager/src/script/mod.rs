@@ -259,7 +259,26 @@ fn render_block_notes(notes: &str) -> String {
         }
         rendered.push('\n');
     }
-    rendered
+    escape_sentinel_lines(&rendered)
+}
+
+/// A note line that reads exactly like a generated-section sentinel would make
+/// `replace_generated` treat it as the real marker. Widening the comment prefix
+/// keeps the text but stops the line from matching. These must stay in sync with
+/// `begin_sentinel`/`end_sentinel` in `triggerBlocks.yaml`.
+fn escape_sentinel_lines(rendered: &str) -> String {
+    const SENTINELS: [&str; 2] = [
+        "-- BEGIN GENERATED TRIGGER MODEL --",
+        "-- END GENERATED TRIGGER MODEL --",
+    ];
+    let mut escaped = String::with_capacity(rendered.len());
+    for line in rendered.split_inclusive('\n') {
+        if SENTINELS.contains(&line.trim()) {
+            escaped.push_str("-- ");
+        }
+        escaped.push_str(line);
+    }
+    escaped
 }
 
 impl Display for Script {

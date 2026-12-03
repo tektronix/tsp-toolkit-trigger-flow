@@ -1,0 +1,56 @@
+[package]
+name = "trigger-flow-ui-rs"
+version = "0.2.4"
+edition = "2021"
+publish = false
+description = "Dioxus (Rust/WASM) front end for the TSP Toolkit TriggerFlow editor"
+
+[dependencies]
+dioxus = { version = "=0.7.9", features = ["web"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+serde-wasm-bindgen = "0.6"
+indexmap = { version = "2.13.0", features = ["serde"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "HtmlInputElement",
+    "HtmlTextAreaElement",
+    "ValidityState",
+    "DomRect",
+    "DomTokenList",
+    "Node",
+    "EventTarget",
+    "Response",
+    "WebSocket",
+    "MessageEvent",
+    "CloseEvent",
+    "ErrorEvent",
+    "BinaryType",
+    "console",
+] }
+gloo-timers = { version = "0.3", features = ["futures"] }
+futures-util = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+# `strip = true` removes the custom sections wasm-bindgen needs; dx runs
+# wasm-opt on release builds which strips debug info afterwards.
+
+[profile.wasm-dev]
+inherits = "dev"
+opt-level = 1
+
+[profile.server-dev]
+inherits = "dev"
+
+[profile.android-dev]
+inherits = "dev"
