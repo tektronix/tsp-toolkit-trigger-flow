@@ -12,6 +12,9 @@ orig-package-cpu := replace_regex(`npm pkg get cpu`, "\\{}", "")
 native-triple := (arch() + vendor + "-" + os() + build)
 native-vscode-platform := (vsc-os + "-" + vsc-arch)
 
+# Version of the Dioxus CLI (`dx`) used to build trigger-flow-ui-rs.
+dx-version := "0.7.9"
+
 default triple=native-triple:
     @echo "{{ package-name }}"
     @just --list
@@ -21,7 +24,7 @@ pr triple=native-triple: init fmt lint (build triple) test (package triple)
 
 init: init-trigger-flow-ui init-rust init-root
 
-check-fmt: lint-trigger-flow-ui check-fmt-rust
+check-fmt: check-fmt-trigger-flow-ui check-fmt-rust
 
 fmt: fmt-trigger-flow-ui fmt-rust
 
@@ -71,8 +74,13 @@ init-root:
 [working-directory: 'trigger-flow-ui-rs']
 init-trigger-flow-ui:
     rustup target add wasm32-unknown-unknown
-    cargo install dioxus-cli --version 0.7.9 --locked
     cargo check --target wasm32-unknown-unknown
+
+# Install the Dioxus CLI (dx) used to bundle trigger-flow-ui-rs (no-op if already installed)
+[group("init")]
+[group("trigger-flow-ui")]
+install-dx:
+    cargo install dioxus-cli --version {{ dx-version }} --locked
 
 # Initialize all rust projects
 [group("init")]
@@ -83,6 +91,13 @@ init-rust:
 ################################################################################
 # CHECK-FMT ####################################################################
 ################################################################################
+
+# trigger-flow-ui
+[group("check-fmt")]
+[group("trigger-flow-ui")]
+[working-directory: 'trigger-flow-ui-rs']
+check-fmt-trigger-flow-ui:
+    cargo fmt --check
 
 # Rust
 [group("check-fmt")]
@@ -110,12 +125,10 @@ fmt-rust:
 # LINT #########################################################################
 ################################################################################
 # trigger-flow-ui
-[group("check-fmt")]
 [group("lint")]
 [group("trigger-flow-ui")]
 [working-directory: 'trigger-flow-ui-rs']
-lint-trigger-flow-ui:
-    cargo fmt --check
+lint-trigger-flow-ui: init-trigger-flow-ui
     cargo clippy --target wasm32-unknown-unknown
 
 # Rust
@@ -132,7 +145,7 @@ lint-rust: init-root
 [group("build")]
 [group("trigger-flow-ui")]
 [working-directory: 'trigger-flow-ui-rs']
-build-trigger-flow-ui:
+build-trigger-flow-ui: init-trigger-flow-ui install-dx
     dx build
 
 # Rust
@@ -148,7 +161,7 @@ build-rust triple=native-triple:
 [group("build-release")]
 [group("trigger-flow-ui")]
 [working-directory: 'trigger-flow-ui-rs']
-build-release-trigger-flow-ui:
+build-release-trigger-flow-ui: init-trigger-flow-ui install-dx
     dx build --release
 
 # Rust
