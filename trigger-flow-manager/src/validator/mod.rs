@@ -42,9 +42,7 @@ impl ValidationChain {
         // mid-session recovery via Systems (no validate runs) and recall
         // of already-stale sessions.
         for model in state.models.values_mut() {
-            if model.has_system_config_error() {
-                continue;
-            }
+            let model_has_system_config_error = model.has_system_config_error();
             for block in &mut model.blocks {
                 // Correct renamed `source action pulse set` and `source action pulse step` blocks
                 if block.block_type.trim() == "source action pulse set" {
@@ -52,6 +50,10 @@ impl ValidationChain {
                 }
                 if block.block_type.trim() == "source action pulse step" {
                     block.block_type = "pulse action step".to_string();
+                }
+                if model_has_system_config_error {
+                    // if there are system config errors, don't continue processing this block
+                    continue;
                 }
                 if let Some(entries) = block.block_error.as_mut() {
                     entries.retain(|(_, msg)| msg.starts_with(CLAMP_NOTE_PREFIX));
