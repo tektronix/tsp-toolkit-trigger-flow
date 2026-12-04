@@ -46,6 +46,13 @@ impl ValidationChain {
                 continue;
             }
             for block in &mut model.blocks {
+                // Correct renamed `source action pulse set` and `source action pulse step` blocks
+                if block.block_type.trim() == "source action pulse set" {
+                    block.block_type = "pulse action set".to_string();
+                }
+                if block.block_type.trim() == "source action pulse step" {
+                    block.block_type = "pulse action step".to_string();
+                }
                 if let Some(entries) = block.block_error.as_mut() {
                     entries.retain(|(_, msg)| msg.starts_with(CLAMP_NOTE_PREFIX));
                     if entries.is_empty() {
