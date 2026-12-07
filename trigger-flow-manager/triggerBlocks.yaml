@@ -435,12 +435,12 @@ blocks:
       The source action bias block sets the source output level to the bias
       level set before the start of the trigger model.
     shape: conditional
-  source action pulse set:
+  pulse action set:
     parameters:
       - name: trigger_block_name
         type: string
         required: true
-        default: Source Action Pulse Set
+        default: Pulse Action Set
       - name: channel_list
         type: ChannelList
         required: true
@@ -452,12 +452,12 @@ blocks:
       The source action pulse set block sets the source output pulse to the value at
       the present index in the list of sweep values without advancing the index.
     shape: conditional
-  source action pulse step:
+  pulse action step:
     parameters:
       - name: trigger_block_name
         type: string
         required: true
-        default: Source Action Pulse Step
+        default: Pulse Action Step
       - name: channel_list
         type: ChannelList
         required: true
