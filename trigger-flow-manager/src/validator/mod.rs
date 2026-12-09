@@ -42,10 +42,19 @@ impl ValidationChain {
         // mid-session recovery via Systems (no validate runs) and recall
         // of already-stale sessions.
         for model in state.models.values_mut() {
-            if model.has_system_config_error() {
-                continue;
-            }
+            let model_has_system_config_error = model.has_system_config_error();
             for block in &mut model.blocks {
+                // Correct renamed `source action pulse set` and `source action pulse step` blocks
+                if block.block_type.trim() == "source action pulse set" {
+                    block.block_type = "pulse action set".to_string();
+                }
+                if block.block_type.trim() == "source action pulse step" {
+                    block.block_type = "pulse action step".to_string();
+                }
+                if model_has_system_config_error {
+                    // if there are system config errors, don't continue processing this block
+                    continue;
+                }
                 if let Some(entries) = block.block_error.as_mut() {
                     entries.retain(|(_, msg)| msg.starts_with(CLAMP_NOTE_PREFIX));
                     if entries.is_empty() {
@@ -249,5 +258,71 @@ mod stale_wipe_tests {
             state.models["healthy"].blocks[0].block_error.is_none(),
             "healthy block_error should be wiped",
         );
+    }
+
+    fn block_with_type(id: &str, block_type: &str) -> TriggerModelBlock {
+        let mut block = block_with_error(id, "unused");
+        block.block_type = block_type.to_string();
+        block.block_error = None;
+        block
+    }
+
+    #[test]
+    fn renames_source_action_pulse_blocks_on_healthy_model() {
+        let mut state = state_with_models(vec![healthy_model(
+            "healthy",
+            vec![
+                block_with_type("b1", "source action pulse set"),
+                block_with_type("b2", "source action pulse step"),
+                block_with_type("b3", "config list next"),
+            ],
+        )]);
+
+        let chain = ValidationChain::new();
+        chain.validate(&mut state).expect("validate");
+
+        let blocks = &state.models["healthy"].blocks;
+        assert_eq!(blocks[0].block_type, "pulse action set");
+        assert_eq!(blocks[1].block_type, "pulse action step");
+        assert_eq!(
+            blocks[2].block_type, "config list next",
+            "unrelated block types must not change",
+        );
+    }
+
+    #[test]
+    fn renames_source_action_pulse_blocks_on_stale_model() {
+        let mut state = state_with_models(vec![stale_model(
+            "stale",
+            vec![
+                block_with_type("b1", "source action pulse set"),
+                block_with_type("b2", "source action pulse step"),
+            ],
+        )]);
+
+        let chain = ValidationChain::new();
+        chain.validate(&mut state).expect("validate");
+
+        let blocks = &state.models["stale"].blocks;
+        assert_eq!(blocks[0].block_type, "pulse action set");
+        assert_eq!(blocks[1].block_type, "pulse action step");
+    }
+
+    #[test]
+    fn renames_source_action_pulse_blocks_with_surrounding_whitespace() {
+        let mut state = state_with_models(vec![healthy_model(
+            "healthy",
+            vec![
+                block_with_type("b1", "  source action pulse set "),
+                block_with_type("b2", " source action pulse step\t"),
+            ],
+        )]);
+
+        let chain = ValidationChain::new();
+        chain.validate(&mut state).expect("validate");
+
+        let blocks = &state.models["healthy"].blocks;
+        assert_eq!(blocks[0].block_type, "pulse action set");
+        assert_eq!(blocks[1].block_type, "pulse action step");
     }
 }
