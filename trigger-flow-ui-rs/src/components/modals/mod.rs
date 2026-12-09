@@ -19,6 +19,7 @@ pub fn ModalFrame(
     title: String,
     #[props(default)] extra_class: String,
     #[props(default)] aria_label: Option<String>,
+    #[props(default)] automation_id: Option<String>,
     on_close: EventHandler<()>,
     #[props(default)] on_keydown: Option<EventHandler<Event<KeyboardData>>>,
     children: Element,
@@ -31,6 +32,7 @@ pub fn ModalFrame(
                 role: "dialog",
                 aria_modal: "true",
                 aria_label: "{aria}",
+                id: automation_id.clone(),
                 tabindex: "-1",
                 onclick: move |e| e.stop_propagation(),
                 onkeydown: move |e| {
@@ -50,6 +52,7 @@ pub fn ModalFrame(
                         class: "icon-btn",
                         title: "Close",
                         aria_label: "Close",
+                        id: if automation_id.is_some() { Some("Button-Close-{title}".replace(" ", "-")) } else { None },
                         onclick: move |_| on_close.call(()),
                         img { src: ICON_X, class: "icon-img", alt: "" }
                     }

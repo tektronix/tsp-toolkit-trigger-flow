@@ -142,6 +142,7 @@ pub fn SpecificEvent(
                         selected: row.selected.clone(),
                         invalid_option: row.invalid_option.clone(),
                         disabled,
+                        automation_id: Some(format!("dropdown-{}", row.name)),
                         on_change: {
                             let name = row.name.clone();
                             let param = param.clone();

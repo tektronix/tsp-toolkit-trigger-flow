@@ -127,6 +127,7 @@ pub fn NodeView(
                 div {
                     class: "{input_class}",
                     style: "{input_style}",
+                    id: "{node.catalog_label}-input",
                     aria_label: "{node.catalog_label}-input",
                     onmouseup: move |e| {
                         on_input_up.call(e);
@@ -134,6 +135,7 @@ pub fn NodeView(
                 }
                 div {
                     class: "output-connector connector-right",
+                    id: "{node.catalog_label}-output-right",
                     aria_label: "{node.catalog_label}-output-right",
                     onmousedown: move |e| {
                         e.stop_propagation();
@@ -142,6 +144,7 @@ pub fn NodeView(
                 }
                 div {
                     class: "output-connector connector-left",
+                    id: "{node.catalog_label}-output-left",
                     aria_label: "{node.catalog_label}-output-left",
                     onmousedown: move |e| {
                         e.stop_propagation();

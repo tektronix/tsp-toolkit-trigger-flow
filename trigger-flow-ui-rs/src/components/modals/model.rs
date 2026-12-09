@@ -90,6 +90,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
     rsx! {
         ModalFrame {
             title: "New Model",
+            automation_id: Some("Dialog-Model-Settings".to_string()),
             on_close: move |_| on_cancel.call(()),
             on_keydown: move |e: Event<KeyboardData>| {
                 if e.key() == Key::Enter {
@@ -103,6 +104,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
                     value: name(),
                     required: true,
                     error: name_error.clone(),
+                    automation_id: Some("Input-Model-Name".to_string()),
                     on_change: move |v| name.set(v),
                 }
                 if slot_options.is_empty() {
@@ -114,6 +116,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
                         options: slot_choices(&slot_options),
                         selected: slot_key(),
                         required: true,
+                        automation_id: Some("Model-Slot-Selection".to_string()),
                         on_change: move |v| slot_key.set(v),
                     }
                 }
@@ -123,6 +126,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
                     value: notes(),
                     rows: 3,
                     max_length: 200,
+                    automation_id: Some("Input-Model-Notes".to_string()),
                     on_change: move |v| notes.set(v),
                 }
             }
@@ -131,6 +135,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
                     r#type: "button",
                     class: "action-btn",
                     disabled: !can_create,
+                    id: "Button-Create-Model-Settings",
                     title: "{create_title}",
                     onclick: move |_| submit(),
                     "Create"
@@ -208,6 +213,7 @@ pub fn EditModelModal(
                     label: "Name",
                     value: model_name.clone(),
                     disabled: true,
+                    automation_id: Some("Input-Edit-Model-Name".to_string()),
                     on_change: move |_| {},
                 }
                 Dropdown {
@@ -216,6 +222,7 @@ pub fn EditModelModal(
                     selected: selected(),
                     invalid_option: if current_is_valid { None } else { Some(current_key.clone()) },
                     required: true,
+                    automation_id: Some("Edit-Model-Slot-Selection".to_string()),
                     on_change: move |v| selected.set(v),
                 }
                 if !other_available {
@@ -229,6 +236,7 @@ pub fn EditModelModal(
                     r#type: "button",
                     class: "action-btn",
                     disabled: !can_save,
+                    id: "Button-Save-Edit-Model",
                     title: "{save_title}",
                     onclick: move |_| submit(),
                     "OK"

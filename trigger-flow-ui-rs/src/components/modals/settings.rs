@@ -38,6 +38,7 @@ pub fn ModelSettingsModal(
                 role: "dialog",
                 aria_modal: "true",
                 aria_label: "Model settings",
+                id: "Dialog-Model-Settings",
                 tabindex: "-1",
                 onclick: move |e| e.stop_propagation(),
                 onkeydown: move |e| {
@@ -48,26 +49,37 @@ pub fn ModelSettingsModal(
                 div { class: "modal-header",
                     div { class: "modal-title-group",
                         h2 { class: "modal-title", "MODELS" }
-                        span { class: "{count_class}", "CHANNELS: {usage.in_use}/{usage.total} USED" }
+                        span { class: "{count_class}", id: "Label-Model-Count", "CHANNELS: {usage.in_use}/{usage.total} USED" }
                     }
                     button {
                         r#type: "button",
                         class: "icon-btn",
                         title: "Close",
                         aria_label: "Close",
+                        id: "Button-Close-Model-Settings",
                         onclick: move |_| on_close.call(()),
                         img { src: ICON_X, class: "icon-img", alt: "" }
                     }
                 }
-                div { class: "modal-body",
+                div { class: "modal-body", id: "List-Models",
                     if models.is_empty() {
-                        p { class: "empty-models", "No models added yet." }
+                        p { class: "empty-models", id: "Label-Empty-State", "No models added yet." }
                     }
                     for model in models.iter() {
-                        div { key: "{model.trigger_model_name}", class: "model-row",
+                        div { 
+                            key: "{model.section_id}", 
+                            class: "model-row",
+                            id: "Row-Model-{model.section_id}",
                             div { class: "model-info",
-                                span { class: "model-name", title: "{model.trigger_model_name}", "{model.trigger_model_name}" }
-                                span { class: "model-binding",
+                                span { 
+                                    class: "model-name", 
+                                    id: "Label-Model-Name-{model.section_id}",
+                                    title: "{model.trigger_model_name}", 
+                                    "{model.trigger_model_name}" 
+                                }
+                                span { 
+                                    class: "model-binding",
+                                    id: "Label-Model-Details-{model.section_id}",
                                     "NODE: {model.node_id}"
                                     span { class: "model-binding-gap" }
                                     "SLOT: {model.slot_index}"
@@ -79,6 +91,7 @@ pub fn ModelSettingsModal(
                                     class: "icon-btn",
                                     title: "Edit model",
                                     aria_label: "Edit-{model.trigger_model_name}",
+                                    id: "Button-Edit-Model-{model.trigger_model_name}",
                                     onclick: {
                                         let name = model.trigger_model_name.clone();
                                         move |_| on_edit.call(name.clone())
@@ -90,6 +103,7 @@ pub fn ModelSettingsModal(
                                     class: "icon-btn",
                                     title: "Delete model",
                                     aria_label: "Delete-{model.trigger_model_name}",
+                                    id: "Button-Delete-Model-{model.section_id}",
                                     onclick: {
                                         let name = model.trigger_model_name.clone();
                                         move |_| on_delete.call(name.clone())
@@ -105,6 +119,7 @@ pub fn ModelSettingsModal(
                         r#type: "button",
                         class: "action-btn add-model-btn",
                         disabled: add_disabled,
+                        id: "Button-Add-Model",
                         title: "{add_title}",
                         onclick: move |_| on_add.call(()),
                         "+ Add Model"

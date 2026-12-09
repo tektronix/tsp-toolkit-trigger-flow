@@ -186,9 +186,13 @@ pub fn BlockParameters() -> Element {
     let state = store.read();
     let Some(block) = state.selected_block().cloned() else {
         return rsx! {
-            div { class: "empty-state", aria_label: "empty-block-parameter-editing-panel",
+            div {
+                class: "empty-state",
+                aria_label: "empty-block-parameter-editing-panel",
                 h3 { "No block added or selected" }
-                p { "Add a new block onto the canvas or select an existing block to edit the block parameters." }
+                p {
+                    "Add a new block onto the canvas or select an existing block to edit the block parameters."
+                }
             }
         };
     };
@@ -251,7 +255,9 @@ pub fn BlockParameters() -> Element {
     };
 
     rsx! {
-        section { class: "params-shell", aria_label: "block-parameter-editing-panel",
+        section {
+            class: "params-shell",
+            aria_label: "block-parameter-editing-panel",
             header { class: "params-header",
                 div { class: "params-header-left",
                     if let Some(icon) = icon {
@@ -264,17 +270,48 @@ pub fn BlockParameters() -> Element {
                     class: "block-info-btn",
                     title: "Show Block Information",
                     aria_label: "block-info-button",
-                    onclick: move |_| vscode::open_manual(&manual_name),
-                    svg { width: "16", height: "16", view_box: "0 0 16 16", fill: "none", "aria-hidden": "true",
-                        circle { cx: "8", cy: "8", r: "7", stroke: "currentColor", stroke_width: "1.25", fill: "none" }
-                        circle { cx: "8", cy: "4.5", r: "0.9", fill: "currentColor" }
-                        rect { x: "7.25", y: "6.75", width: "1.5", height: "5.25", rx: "0.5", fill: "currentColor" }
+                    onclick: move |_| vscode::open_manual(&manual_name.to_uppercase()),
+
+                    svg {
+                        width: "16",
+                        height: "16",
+                        view_box: "0 0 16 16",
+                        fill: "none",
+                        "aria-hidden": "true",
+                        circle {
+                            cx: "8",
+                            cy: "8",
+                            r: "7",
+                            stroke: "currentColor",
+                            stroke_width: "1.25",
+                            fill: "none",
+                        }
+                        circle {
+                            cx: "8",
+                            cy: "4.5",
+                            r: "0.9",
+                            fill: "currentColor",
+                        }
+                        rect {
+                            x: "7.25",
+                            y: "6.75",
+                            width: "1.5",
+                            height: "5.25",
+                            rx: "0.5",
+                            fill: "currentColor",
+                        }
                     }
                 }
             }
-            span { class: "model-name", "Trigger Model: " em { "{model_name}, {node_info}" } }
+            span { class: "model-name",
+                "Trigger Model: "
+                em { "{model_name}, {node_info}" }
+            }
             if stale {
-                div { class: "params-stale-banner", title: "{stale_tooltip}", role: "status",
+                div {
+                    class: "params-stale-banner",
+                    title: "{stale_tooltip}",
+                    role: "status",
                     "Model binding is invalid. Rebind the slot to edit parameters."
                 }
             }
@@ -286,8 +323,9 @@ pub fn BlockParameters() -> Element {
                         let value_str = param.value_string();
                         let required = param.required;
                         let set_name = name.clone();
-                        let on_value: Callback<Value> =
-                            Callback::new(move |v: Value| set_param.call((set_name.clone(), v)));
+                        let on_value: Callback<Value> = Callback::new(move |v: Value| {
+                            set_param.call((set_name.clone(), v))
+                        });
                         match control_type(param) {
                             ControlType::Custom => rsx! {
                                 EventBlock {
@@ -318,6 +356,7 @@ pub fn BlockParameters() -> Element {
                                     selected: value_str,
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("param-{}", name)),
                                     on_change: move |v: String| on_value.call(Value::String(v)),
                                 }
                             },
@@ -330,6 +369,7 @@ pub fn BlockParameters() -> Element {
                                     invalid: value_str == BLOCK_REFERENCE_UNKNOWN_VALUE,
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("input-{}", name)),
                                     on_change: {
                                         let block_id = block_id.clone();
                                         let name = name.clone();
@@ -345,6 +385,7 @@ pub fn BlockParameters() -> Element {
                                     selected: value_str,
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("param-{}", name)),
                                     on_change: move |v: String| on_value.call(Value::String(v)),
                                 }
                             },
@@ -353,9 +394,14 @@ pub fn BlockParameters() -> Element {
                                     key: "{name}",
                                     label,
                                     options: channel_options.clone(),
-                                    selected: param.value.as_array().map(|a| a.iter().map(value_to_string).collect()).unwrap_or_default(),
+                                    selected: param
+                                        .value
+                                        .as_array()
+                                        .map(|a| a.iter().map(value_to_string).collect())
+                                        .unwrap_or_default(),
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("param-{}", name)),
                                     on_change: move |vals: Vec<String>| {
                                         let nums: Vec<Value> = vals.iter().map(|v| number_value(v)).collect();
                                         on_value.call(Value::Array(nums));
@@ -371,19 +417,32 @@ pub fn BlockParameters() -> Element {
                                     selected: value_str,
                                     disabled: stale,
                                     required,
-                                    on_change: move |v: String| on_value.call(if v.is_empty() { Value::Null } else { number_value(&v) }),
+                                    automation_id: Some(format!("param-{}", name)),
+                                    on_change: move |v: String| {
+                                        on_value.call(if v.is_empty() { Value::Null } else { number_value(&v) })
+                                    },
                                 }
                             },
                             ControlType::SourceOutputState => {
                                 let (channel, st) = source_output_state(param);
-                                let channel_values: Vec<String> = channel_options.iter().map(|o| o.value.clone()).collect();
+                                let channel_values: Vec<String> = channel_options
+                                    .iter()
+                                    .map(|o| o.value.clone())
+                                    .collect();
                                 let on_channel = {
                                     let st = st.clone();
-                                                                        move |c: String| on_value.call(json!({ "channel_index": c, "state_value": st }))
+                                    move |c: String| {
+                                        on_value.call(json!({ "channel_index" : c, "state_value" : st }))
+                                    }
                                 };
                                 let on_state = {
                                     let channel = channel.clone();
-                                                                        move |s: String| on_value.call(json!({ "channel_index": channel, "state_value": s }))
+                                    move |s: String| {
+                                        on_value
+                                            .call(
+                                                json!({ "channel_index" : channel, "state_value" : s }),
+                                            )
+                                    }
                                 };
                                 rsx! {
                                     div { key: "{name}", class: "param-group source-output-state",
@@ -395,6 +454,7 @@ pub fn BlockParameters() -> Element {
                                                 selected: channel.clone(),
                                                 disabled: stale,
                                                 required,
+                                                automation_id: Some(format!("{}-channel dropdown", name)),
                                                 on_change: on_channel,
                                             }
                                             SimpleDropdown {
@@ -403,6 +463,7 @@ pub fn BlockParameters() -> Element {
                                                 selected: st.clone(),
                                                 disabled: stale,
                                                 required,
+                                                automation_id: Some(format!("{}-state dropdown", name)),
                                                 on_change: on_state,
                                             }
                                         }
@@ -411,7 +472,11 @@ pub fn BlockParameters() -> Element {
                             }
                             ControlType::Number => {
                                 let is_delay = name == "delay_time";
-                                let delay_required = if is_delay { required && !delay_list_enabled } else { required };
+                                let delay_required = if is_delay {
+                                    required && !delay_list_enabled
+                                } else {
+                                    required
+                                };
                                 let block_for_seed = block.clone();
                                 rsx! {
                                     div { key: "{name}", class: "param-group",
@@ -421,6 +486,7 @@ pub fn BlockParameters() -> Element {
                                             unit: if is_delay { Some("s".to_string()) } else { None },
                                             disabled: stale || (is_delay && delay_list_enabled),
                                             required: delay_required,
+                                            automation_id: Some(format!("input-{}", name)),
                                             on_change: move |v: String| on_value.call(number_value(&v)),
                                         }
                                         if is_delay && has_delay_list {
@@ -474,6 +540,7 @@ pub fn BlockParameters() -> Element {
                                     max_length: 31,
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("{}-notes", name)),
                                     on_change: move |v: String| on_value.call(Value::String(v)),
                                 }
                             },
@@ -484,6 +551,7 @@ pub fn BlockParameters() -> Element {
                                     value: value_str.clone(),
                                     disabled: stale,
                                     required,
+                                    automation_id: Some(format!("input-{}", name)),
                                     on_change: {
                                         let block_id = block_id.clone();
                                         let name = name.clone();
@@ -507,6 +575,7 @@ pub fn BlockParameters() -> Element {
                     value: block.notes.clone(),
                     rows: 5,
                     max_length: 31,
+                    automation_id: Some("block-notes".to_string()),
                     on_change: {
                         let block_id = block_id.clone();
                         move |v: String| store.write().update_block_notes(&block_id, v)
@@ -517,11 +586,15 @@ pub fn BlockParameters() -> Element {
                 {
                     let (count, durations) = delay_config.clone().unwrap_or((1, vec![Some(1.0)]));
                     let apply: Callback<DelayListValue> = Callback::new(move |v: DelayListValue| {
-                        set_param.call(("list_config".into(), json!({
-                            "delay_count": v.delay_count,
-                            "delay_durations": v.delay_durations,
-                            "requested_delay_count": v.requested_delay_count,
-                        })));
+                        set_param
+                            .call((
+                                "list_config".into(),
+                                json!(
+                                    { "delay_count" : v.delay_count, "delay_durations" : v
+                                    .delay_durations, "requested_delay_count" : v
+                                    .requested_delay_count, }
+                                ),
+                            ));
                     });
                     rsx! {
                         DelayListModal {

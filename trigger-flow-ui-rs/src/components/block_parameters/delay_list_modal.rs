@@ -91,6 +91,7 @@ pub fn DelayListModal(
                         class: "icon-btn",
                         title: "Close",
                         aria_label: "Close",
+                        id: "Button-Close-Delay-List",
                         onclick: move |_| on_cancel.call(()),
                         img { src: ICON_X, class: "icon-img", alt: "" }
                     }
@@ -101,6 +102,7 @@ pub fn DelayListModal(
                         label: "Number of Delays",
                         value: count().to_string(),
                         min: 1.0,
+                        automation_id: Some("Input-Number-Of-Delays".to_string()),
                         error: if err.is_empty() { None } else { Some(err.clone()) },
                         on_change: on_count_change,
                     }
@@ -119,6 +121,7 @@ pub fn DelayListModal(
                                         InputNumeric {
                                             value: duration.map(|d| d.to_string()).unwrap_or_default(),
                                             unit: "s",
+                                            automation_id: Some(format!("Input-Delay-Duration-{}", i + 1)),
                                             on_change: move |raw: String| {
                                                 let parsed = raw.trim().parse::<f64>().ok();
                                                 {

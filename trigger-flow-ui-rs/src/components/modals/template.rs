@@ -69,6 +69,7 @@ pub fn TemplateModal(
             title: "Template Model Selection",
             extra_class: "template-modal",
             aria_label: "Template-modal",
+            automation_id: Some("Dialog-Template-Modal".to_string()),
             on_close: move |_| on_cancel.call(()),
             p { class: "template-modal__message",
                 "The "
@@ -85,11 +86,13 @@ pub fn TemplateModal(
                                 selected: selections[i].clone(),
                                 required: true,
                                 invalid: is_duplicate(&selections, i),
+                                automation_id: Some(format!("dropdown-template-channel-{}", i + 1)),
                                 on_change: move |v: String| on_select.call((i, v)),
                             }
                             button {
                                 r#type: "button",
                                 class: "add-model-btn",
+                                id: "Button-Add-Model-Group-{i + 1}",
                                 aria_label: "Add-Model-Group-{i + 1}",
                                 title: "Create a new model for this template",
                                 onclick: move |_| on_new_model.call(i),
@@ -103,6 +106,7 @@ pub fn TemplateModal(
                     button {
                         r#type: "button",
                         class: "action-btn",
+                        id: "Button-Create-Model-Settings",
                         aria_label: "Create-Model-Settings",
                         title: "{create_reason}",
                         disabled: disable_create,

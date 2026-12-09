@@ -51,6 +51,7 @@ pub fn Textbox(
     /// special-character check.
     #[props(default)]
     error: Option<String>,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let mut special_error = use_signal(|| None::<String>);
@@ -67,6 +68,7 @@ pub fn Textbox(
                 class: if has_error { "textbox__input textbox--error" } else { "textbox__input" },
                 value: "{value}",
                 disabled,
+                id: automation_id.clone(),
                 maxlength: max_length.map(|m| m.to_string()),
                 placeholder: placeholder.unwrap_or_default(),
                 oninput: move |e| {
@@ -106,6 +108,7 @@ pub fn Dropdown(
     /// Option value that should be rendered as a stale/invalid entry.
     #[props(default)]
     invalid_option: Option<String>,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let select_class = if invalid || invalid_option.as_deref() == Some(selected.as_str()) {
@@ -121,6 +124,7 @@ pub fn Dropdown(
             select {
                 class: select_class,
                 disabled,
+                id: automation_id.clone(),
                 value: "{selected}",
                 onchange: move |e| on_change.call(e.value()),
                 for opt in options.iter() {
@@ -148,6 +152,7 @@ pub fn SimpleDropdown(
     #[props(default)] required: bool,
     #[props(default)] invalid: bool,
     #[props(default)] invalid_option: Option<String>,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let options: Vec<ChoiceOption> = options.into_iter().map(ChoiceOption::simple).collect();
@@ -160,6 +165,7 @@ pub fn SimpleDropdown(
             required,
             invalid,
             invalid_option,
+            automation_id,
             on_change,
         }
     }
@@ -188,6 +194,7 @@ pub fn InputNumeric(
     #[props(default)] min: Option<f64>,
     #[props(default)] max: Option<f64>,
     #[props(default)] error: Option<String>,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let display = format_numeric(&value, unit.as_deref());
@@ -205,6 +212,7 @@ pub fn InputNumeric(
                 class: if has_error { "input-numeric__input textbox--error" } else { "input-numeric__input" },
                 value: "{display}",
                 disabled,
+                id: automation_id.clone(),
                 min: min.map(|m| m.to_string()),
                 max: max.map(|m| m.to_string()),
                 step: "any",
@@ -264,6 +272,7 @@ pub fn MultilineTextbox(
     #[props(default)] required: bool,
     #[props(default = 31)] max_length: u32,
     #[props(default = 5)] rows: u32,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let count = value.chars().count();
@@ -280,6 +289,7 @@ pub fn MultilineTextbox(
                 rows: "{rows}",
                 maxlength: "{max_length}",
                 disabled,
+                id: automation_id.clone(),
                 value: "{value}",
                 oninput: move |e| {
                     let mut text = e.value();
@@ -299,6 +309,7 @@ pub fn Checkbox(
     checked: bool,
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<bool>,
 ) -> Element {
     rsx! {
@@ -307,6 +318,7 @@ pub fn Checkbox(
                 r#type: "checkbox",
                 class: "checkbox__input",
                 checked,
+                id: automation_id.clone(),
                 disabled,
                 onchange: move |e| on_change.call(e.checked()),
             }
@@ -323,12 +335,17 @@ pub fn CheckboxGroup(
     selected: Vec<String>,
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<Vec<String>>,
 ) -> Element {
     rsx! {
         div { class: "checkbox-group",
             if let Some(label) = label {
-                div { class: if required { "checkbox-group__label required" } else { "checkbox-group__label" }, "{label}" }
+                div { 
+                    class: if required { "checkbox-group__label required" } else { "checkbox-group__label" }, 
+                    id: automation_id.clone(),
+                    "{label}" 
+                }
             }
             div { class: "checkbox-group__items",
                 for opt in options.iter() {
@@ -369,6 +386,7 @@ pub fn RadioButton(
     value: String,
     checked: bool,
     #[props(default)] disabled: bool,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let emit_value = value.clone();
@@ -379,6 +397,7 @@ pub fn RadioButton(
                 class: "radio__input",
                 name: "{name}",
                 value: "{value}",
+                id: automation_id.clone(),
                 checked,
                 disabled,
                 onchange: move |_| on_change.call(emit_value.clone()),
@@ -397,12 +416,17 @@ pub fn RadioGroup(
     selected: String,
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     rsx! {
         div { class: "radio-group",
             if let Some(label) = label {
-                div { class: if required { "radio-group__label required" } else { "radio-group__label" }, "{label}" }
+                div { 
+                    class: if required { "radio-group__label required" } else { "radio-group__label" }, 
+                    id: automation_id.clone(),
+                    "{label}" 
+                }
             }
             div { class: "radio-group__items",
                 for opt in options.iter() {

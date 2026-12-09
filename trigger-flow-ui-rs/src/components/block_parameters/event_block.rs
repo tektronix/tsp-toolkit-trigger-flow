@@ -37,6 +37,7 @@ pub fn EventBlock(
                     div { class: "event-title event-label", "Event" }
                     span {
                         class: if events.len() >= MAX_EVENTS { "event-count event-count-limit" } else { "event-count" },
+                        id: "Label-Event-Count",
                         aria_label: "Event-Count-{events.len()}-of-{MAX_EVENTS}",
                         "{events.len()}/{MAX_EVENTS}"
                     }
@@ -67,6 +68,7 @@ pub fn EventBlock(
                                         value: event_type.clone(),
                                         checked: is_selected,
                                         disabled,
+                                        automation_id: Some(format!("Radio-Event-{}", event_type)),
                                         on_change: move |_| on_change.call(select_single(&select_param, &select_ctx, &et)),
                                     }
                                 }
@@ -77,6 +79,8 @@ pub fn EventBlock(
                                             param: p.clone(),
                                             options: ctx.options_for(p, &values),
                                             selected: selected_event.as_ref().map(|e| param_value_string(e, &p.name)).unwrap_or_default(),
+                                            event_type: Some(event_type.clone()),
+                                            row_index: None,
                                             disabled: disabled || !is_selected,
                                             on_change: {
                                                 let et = event_type.clone();
@@ -126,6 +130,7 @@ pub fn EventBlock(
                                                 options: type_options.clone(),
                                                 selected: selected_label,
                                                 disabled,
+                                                automation_id: Some(format!("Dropdown-EventType-{}", i)),
                                                 on_change: move |label: String| on_change.call(set_row_type(&type_param, &type_ctx, i, &label)),
                                             }
                                         }
@@ -142,6 +147,8 @@ pub fn EventBlock(
                                                                 param: p.clone(),
                                                                 options: ctx.options_for(p, &values),
                                                                 selected: param_value_string(&event, &p.name),
+                                                                event_type: Some(kind.clone()),
+                                                                row_index: Some(i),
                                                                 disabled,
                                                                 on_change: {
                                                                     let name = p.name.clone();
@@ -159,6 +166,7 @@ pub fn EventBlock(
                                                         options: placeholder_options(),
                                                         selected: PARAM_PLACEHOLDER,
                                                         disabled: true,
+                                                        automation_id: Some(format!("Dropdown-EventParam-Placeholder-{}", i)),
                                                         on_change: move |_| {},
                                                     }
                                                 }
@@ -182,10 +190,25 @@ fn EventParamControl(
     options: (Vec<String>, Option<String>),
     selected: String,
     disabled: bool,
+    #[props(default)] event_type: Option<String>,
+    #[props(default)] row_index: Option<usize>,
     on_change: EventHandler<String>,
 ) -> Element {
     let (options, invalid_option) = options;
     let label = param_label(&param);
+    
+    let automation_id = match (event_type.clone(), row_index) {
+        (Some(et), Some(i)) => Some(format!("Dropdown-Event-{}-{}-{}", i, et, param.name)),
+        (Some(et), None) => Some(format!("Dropdown-Event-{}-{}", et, param.name)),
+        _ => None,
+    };
+    
+    let textbox_automation_id = match (event_type.clone(), row_index) {
+        (Some(et), Some(i)) => Some(format!("Textbox-Event-{}-{}-{}", i, et, param.name)),
+        (Some(et), None) => Some(format!("Textbox-Event-{}-{}", et, param.name)),
+        _ => None,
+    };
+    
     rsx! {
         div { class: "event-param-control",
             match control_type_for(&param) {
@@ -196,6 +219,7 @@ fn EventParamControl(
                         invalid_option,
                         selected,
                         disabled,
+                        automation_id,
                         on_change: move |v| on_change.call(v),
                     }
                 },
@@ -204,6 +228,7 @@ fn EventParamControl(
                         label,
                         value: selected,
                         disabled,
+                        automation_id: textbox_automation_id,
                         on_change: move |v| on_change.call(v),
                     }
                 },

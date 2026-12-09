@@ -40,6 +40,15 @@ pub fn post_message(command: &str, payload: Option<Value>) {
     if let Some(payload) = payload {
         let js_payload = match payload {
             Value::String(s) => JsValue::from_str(&s),
+            Value::Object(obj) => {
+                // Manually convert JSON object to JS object using Reflect
+                let js_obj = Object::new();
+                for (key, val) in obj.iter() {
+                    let js_val = json_value_to_js_value(val);
+                    let _ = Reflect::set(&js_obj, &JsValue::from_str(key), &js_val);
+                }
+                js_obj.into()
+            }
             other => serde_wasm_bindgen::to_value(&other).unwrap_or(JsValue::NULL),
         };
         let _ = Reflect::set(&msg, &"payload".into(), &js_payload);
@@ -49,6 +58,41 @@ pub fn post_message(command: &str, payload: Option<Value>) {
     };
     if let Ok(post) = post.dyn_into::<Function>() {
         let _ = post.call1(&api, &msg);
+    }
+}
+
+fn json_value_to_js_value(val: &Value) -> JsValue {
+    match val {
+        Value::Null => JsValue::NULL,
+        Value::Bool(b) => JsValue::from_bool(*b),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                JsValue::from_f64(i as f64)
+            } else if let Some(f) = n.as_f64() {
+                JsValue::from_f64(f)
+            } else {
+                JsValue::NULL
+            }
+        }
+        Value::String(s) => JsValue::from_str(s),
+        Value::Array(arr) => {
+            let js_arr = js_sys::Array::new();
+            for item in arr {
+                js_arr.push(&json_value_to_js_value(item));
+            }
+            js_arr.into()
+        }
+        Value::Object(obj) => {
+            let js_obj = Object::new();
+            for (key, val) in obj.iter() {
+                let _ = Reflect::set(
+                    &js_obj,
+                    &JsValue::from_str(key),
+                    &json_value_to_js_value(val),
+                );
+            }
+            js_obj.into()
+        }
     }
 }
 
