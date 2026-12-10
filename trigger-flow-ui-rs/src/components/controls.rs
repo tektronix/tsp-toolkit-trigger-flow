@@ -61,7 +61,9 @@ pub fn Textbox(
     rsx! {
         div { class: "textbox",
             if let Some(label) = label {
-                label { class: if required { "textbox__label required" } else { "textbox__label" }, "{label}" }
+                label { class: if required { "textbox__label required" } else { "textbox__label" },
+                    "{label}"
+                }
             }
             input {
                 r#type: "text",
@@ -82,10 +84,10 @@ pub fn Textbox(
                         special_error.set(None);
                     } else {
                         let list: String = found.iter().map(|c| format!("{c} ")).collect();
-                        special_error.set(Some(format!(
-                            "Special characters not allowed: {}",
-                            list.trim_end()
-                        )));
+                        special_error
+                            .set(
+                                Some(format!("Special characters not allowed: {}", list.trim_end())),
+                            );
                     }
                     on_change.call(text);
                 },
@@ -119,7 +121,9 @@ pub fn Dropdown(
     rsx! {
         div { class: "dropdown",
             if let Some(label) = label {
-                label { class: if required { "dropdown__label required" } else { "dropdown__label" }, "{label}" }
+                label { class: if required { "dropdown__label required" } else { "dropdown__label" },
+                    "{label}"
+                }
             }
             select {
                 class: select_class,
@@ -205,7 +209,9 @@ pub fn InputNumeric(
     rsx! {
         div { class: "input-numeric",
             if let Some(label) = label {
-                label { class: if required { "input-numeric__label required" } else { "input-numeric__label" }, "{label}" }
+                label { class: if required { "input-numeric__label required" } else { "input-numeric__label" },
+                    "{label}"
+                }
             }
             input {
                 r#type: input_type,
@@ -323,7 +329,9 @@ pub fn Checkbox(
                 onchange: move |e| on_change.call(e.checked()),
             }
             span { class: "checkbox__box" }
-            span { class: if required { "checkbox__label required" } else { "checkbox__label" }, "{label}" }
+            span { class: if required { "checkbox__label required" } else { "checkbox__label" },
+                "{label}"
+            }
         }
     }
 }
@@ -341,10 +349,10 @@ pub fn CheckboxGroup(
     rsx! {
         div { class: "checkbox-group",
             if let Some(label) = label {
-                div { 
-                    class: if required { "checkbox-group__label required" } else { "checkbox-group__label" }, 
+                div {
+                    class: if required { "checkbox-group__label required" } else { "checkbox-group__label" },
                     id: automation_id.clone(),
-                    "{label}" 
+                    "{label}"
                 }
             }
             div { class: "checkbox-group__items",
@@ -422,10 +430,10 @@ pub fn RadioGroup(
     rsx! {
         div { class: "radio-group",
             if let Some(label) = label {
-                div { 
-                    class: if required { "radio-group__label required" } else { "radio-group__label" }, 
+                div {
+                    class: if required { "radio-group__label required" } else { "radio-group__label" },
                     id: automation_id.clone(),
-                    "{label}" 
+                    "{label}"
                 }
             }
             div { class: "radio-group__items",
@@ -466,7 +474,9 @@ pub fn Toggle(
     rsx! {
         div { class: "toggle",
             if let Some(label) = label {
-                div { class: if required { "toggle__label required" } else { "toggle__label" }, "{label}" }
+                div { class: if required { "toggle__label required" } else { "toggle__label" },
+                    "{label}"
+                }
             }
             div { class: "toggle__row",
                 button {

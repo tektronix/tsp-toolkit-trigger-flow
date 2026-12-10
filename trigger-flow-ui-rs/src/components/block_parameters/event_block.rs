@@ -47,9 +47,12 @@ pub fn EventBlock(
             div { class: "event-divider event-divider--header" }
 
             if single {
-                for (i, event_type) in types.iter().enumerate() {
+                for (i , event_type) in types.iter().enumerate() {
                     {
-                        let selected_event = events.iter().find(|e| event_type_of(e) == Some(event_type.as_str())).cloned();
+                        let selected_event = events
+                            .iter()
+                            .find(|e| event_type_of(e) == Some(event_type.as_str()))
+                            .cloned();
                         let is_selected = selected_event.is_some();
                         let values = selected_event.as_ref().map(event_params).unwrap_or_default();
                         let params = ctx.params_for_type(event_type);
@@ -102,12 +105,14 @@ pub fn EventBlock(
                     if rows.len() < MAX_EVENTS {
                         rows.push(None);
                     }
-                    let type_options: Vec<String> = std::iter::once(EVENT_TYPE_PLACEHOLDER.to_string())
+                    let type_options: Vec<String> = std::iter::once(
+                            EVENT_TYPE_PLACEHOLDER.to_string(),
+                        )
                         .chain(types.iter().map(|t| ctx.type_label(t)))
                         .collect();
                     let row_count = rows.len();
                     rsx! {
-                        for (i, row) in rows.into_iter().enumerate() {
+                        for (i , row) in rows.into_iter().enumerate() {
                             {
                                 let last = i + 1 == row_count;
                                 let selected_label = row
@@ -196,19 +201,19 @@ fn EventParamControl(
 ) -> Element {
     let (options, invalid_option) = options;
     let label = param_label(&param);
-    
+
     let automation_id = match (event_type.clone(), row_index) {
         (Some(et), Some(i)) => Some(format!("Dropdown-Event-{}-{}-{}", i, et, param.name)),
         (Some(et), None) => Some(format!("Dropdown-Event-{}-{}", et, param.name)),
         _ => None,
     };
-    
+
     let textbox_automation_id = match (event_type.clone(), row_index) {
         (Some(et), Some(i)) => Some(format!("Textbox-Event-{}-{}-{}", i, et, param.name)),
         (Some(et), None) => Some(format!("Textbox-Event-{}-{}", et, param.name)),
         _ => None,
     };
-    
+
     rsx! {
         div { class: "event-param-control",
             match control_type_for(&param) {

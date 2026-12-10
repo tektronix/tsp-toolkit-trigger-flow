@@ -49,7 +49,9 @@ pub fn ModelSettingsModal(
                 div { class: "modal-header",
                     div { class: "modal-title-group",
                         h2 { class: "modal-title", "MODELS" }
-                        span { class: "{count_class}", id: "Label-Model-Count", "CHANNELS: {usage.in_use}/{usage.total} USED" }
+                        span { class: "{count_class}", id: "Label-Model-Count",
+                            "CHANNELS: {usage.in_use}/{usage.total} USED"
+                        }
                     }
                     button {
                         r#type: "button",
@@ -66,18 +68,18 @@ pub fn ModelSettingsModal(
                         p { class: "empty-models", id: "Label-Empty-State", "No models added yet." }
                     }
                     for model in models.iter() {
-                        div { 
-                            key: "{model.section_id}", 
+                        div {
+                            key: "{model.section_id}",
                             class: "model-row",
                             id: "Row-Model-{model.section_id}",
                             div { class: "model-info",
-                                span { 
-                                    class: "model-name", 
+                                span {
+                                    class: "model-name",
                                     id: "Label-Model-Name-{model.section_id}",
-                                    title: "{model.trigger_model_name}", 
-                                    "{model.trigger_model_name}" 
+                                    title: "{model.trigger_model_name}",
+                                    "{model.trigger_model_name}"
                                 }
-                                span { 
+                                span {
                                     class: "model-binding",
                                     id: "Label-Model-Details-{model.section_id}",
                                     "NODE: {model.node_id}"
@@ -96,7 +98,11 @@ pub fn ModelSettingsModal(
                                         let name = model.trigger_model_name.clone();
                                         move |_| on_edit.call(name.clone())
                                     },
-                                    img { src: ICON_PENCIL, class: "icon-img", alt: "" }
+                                    img {
+                                        src: ICON_PENCIL,
+                                        class: "icon-img",
+                                        alt: "",
+                                    }
                                 }
                                 button {
                                     r#type: "button",
@@ -108,7 +114,11 @@ pub fn ModelSettingsModal(
                                         let name = model.trigger_model_name.clone();
                                         move |_| on_delete.call(name.clone())
                                     },
-                                    img { src: ICON_TRASH, class: "icon-img", alt: "" }
+                                    img {
+                                        src: ICON_TRASH,
+                                        class: "icon-img",
+                                        alt: "",
+                                    }
                                 }
                             }
                         }
