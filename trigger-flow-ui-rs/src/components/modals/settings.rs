@@ -37,7 +37,7 @@ pub fn ModelSettingsModal(
                 class: "modal-container",
                 role: "dialog",
                 aria_modal: "true",
-                aria_label: "Model settings",
+                aria_label: "Model-Settings",
                 id: "Dialog-Model-Settings",
                 tabindex: "-1",
                 onclick: move |e| e.stop_propagation(),
@@ -47,9 +47,11 @@ pub fn ModelSettingsModal(
                     }
                 },
                 div { class: "modal-header",
+                    aria_label: "Models dialog",
                     div { class: "modal-title-group",
                         h2 { class: "modal-title", "MODELS" }
                         span { class: "{count_class}", id: "Label-Model-Count",
+                            aria_label: "Channel-Count-{usage.in_use}-of-{usage.total}",
                             "CHANNELS: {usage.in_use}/{usage.total} USED"
                         }
                     }
@@ -57,21 +59,21 @@ pub fn ModelSettingsModal(
                         r#type: "button",
                         class: "icon-btn",
                         title: "Close",
-                        aria_label: "Close",
                         id: "Button-Close-Model-Settings",
                         onclick: move |_| on_close.call(()),
-                        img { src: ICON_X, class: "icon-img", alt: "" }
+                        img { src: ICON_X, class: "icon-img", alt: "", aria_label: "Close-Model-Settings" }
                     }
                 }
-                div { class: "modal-body", id: "List-Models",
+                div { class: "modal-body", id: "List-Models", aria_label: "Models-List",
                     if models.is_empty() {
-                        p { class: "empty-models", id: "Label-Empty-State", "No models added yet." }
+                        p { class: "empty-models", id: "Label-Empty-State", aria_label: "No models added", "No models added yet." }
                     }
                     for model in models.iter() {
                         div {
                             key: "{model.section_id}",
                             class: "model-row",
                             id: "Row-Model-{model.section_id}",
+                            aria_label: "Model-{model.trigger_model_name}",
                             div { class: "model-info",
                                 span {
                                     class: "model-name",
@@ -92,7 +94,7 @@ pub fn ModelSettingsModal(
                                     r#type: "button",
                                     class: "icon-btn",
                                     title: "Edit model",
-                                    aria_label: "Edit-{model.trigger_model_name}",
+                                    aria_label: "Edit-Model-{model.trigger_model_name}",
                                     id: "Button-Edit-Model-{model.trigger_model_name}",
                                     onclick: {
                                         let name = model.trigger_model_name.clone();
@@ -108,7 +110,6 @@ pub fn ModelSettingsModal(
                                     r#type: "button",
                                     class: "icon-btn",
                                     title: "Delete model",
-                                    aria_label: "Delete-{model.trigger_model_name}",
                                     id: "Button-Delete-Model-{model.section_id}",
                                     onclick: {
                                         let name = model.trigger_model_name.clone();
@@ -118,6 +119,7 @@ pub fn ModelSettingsModal(
                                         src: ICON_TRASH,
                                         class: "icon-img",
                                         alt: "",
+                                        aria_label: "Delete-Model-{model.trigger_model_name}",
                                     }
                                 }
                             }
@@ -130,6 +132,7 @@ pub fn ModelSettingsModal(
                         class: "action-btn add-model-btn",
                         disabled: add_disabled,
                         id: "Button-Add-Model",
+                        aria_label: if add_disabled { "Add-Model-Disabled" } else { "Add-Model" },
                         title: "{add_title}",
                         onclick: move |_| on_add.call(()),
                         "+ Add Model"

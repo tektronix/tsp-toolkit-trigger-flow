@@ -72,6 +72,7 @@ pub fn EventBlock(
                                         checked: is_selected,
                                         disabled,
                                         automation_id: Some(format!("Radio-Event-{}", event_type)),
+                                        host_aria_label: Some(format!("Radio-Event-{event_type}")),
                                         on_change: move |_| on_change.call(select_single(&select_param, &select_ctx, &et)),
                                     }
                                 }
@@ -82,6 +83,11 @@ pub fn EventBlock(
                                             param: p.clone(),
                                             options: ctx.options_for(p, &values),
                                             selected: selected_event.as_ref().map(|e| param_value_string(e, &p.name)).unwrap_or_default(),
+                                            host_aria_label: Some(format!(
+                                                "{} for event {}",
+                                                param_label(p),
+                                                ctx.type_label(event_type)
+                                            )),
                                             event_type: Some(event_type.clone()),
                                             row_index: None,
                                             disabled: disabled || !is_selected,
@@ -152,6 +158,11 @@ pub fn EventBlock(
                                                                 param: p.clone(),
                                                                 options: ctx.options_for(p, &values),
                                                                 selected: param_value_string(&event, &p.name),
+                                                                host_aria_label: Some(format!(
+                                                                    "{} for event {}",
+                                                                    param_label(p),
+                                                                    ctx.type_label(&kind)
+                                                                )),
                                                                 event_type: Some(kind.clone()),
                                                                 row_index: Some(i),
                                                                 disabled,
@@ -197,6 +208,7 @@ fn EventParamControl(
     disabled: bool,
     #[props(default)] event_type: Option<String>,
     #[props(default)] row_index: Option<usize>,
+    #[props(default)] host_aria_label: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let (options, invalid_option) = options;
@@ -234,6 +246,7 @@ fn EventParamControl(
                         value: selected,
                         disabled,
                         automation_id: textbox_automation_id,
+                        host_aria_label,
                         on_change: move |v| on_change.call(v),
                     }
                 },

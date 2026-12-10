@@ -82,7 +82,7 @@ pub fn DelayListModal(
                 class: "tf-modal delay-list-modal",
                 role: "dialog",
                 aria_modal: "true",
-                aria_label: "Delay list",
+                aria_label: "Delay List",
                 onclick: move |e| e.stop_propagation(),
                 div { class: "tf-modal__header",
                     h2 { "Number of Delays" }
@@ -90,7 +90,7 @@ pub fn DelayListModal(
                         r#type: "button",
                         class: "icon-btn",
                         title: "Close",
-                        aria_label: "Close",
+                        aria_label: "Close delay list dialog",
                         id: "Button-Close-Delay-List",
                         onclick: move |_| on_cancel.call(()),
                         img { src: ICON_X, class: "icon-img", alt: "" }
@@ -122,6 +122,7 @@ pub fn DelayListModal(
                                             value: duration.map(|d| d.to_string()).unwrap_or_default(),
                                             unit: "s",
                                             automation_id: Some(format!("Input-Delay-Duration-{}", i + 1)),
+                                            host_aria_label: Some(format!("Delay duration for row {}", i + 1)),
                                             on_change: move |raw: String| {
                                                 let parsed = raw.trim().parse::<f64>().ok();
                                                 {

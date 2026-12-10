@@ -19,12 +19,14 @@ pub fn ModalFrame(
     title: String,
     #[props(default)] extra_class: String,
     #[props(default)] aria_label: Option<String>,
+    #[props(default)] close_aria_label: Option<String>,
     #[props(default)] automation_id: Option<String>,
     on_close: EventHandler<()>,
     #[props(default)] on_keydown: Option<EventHandler<Event<KeyboardData>>>,
     children: Element,
 ) -> Element {
     let aria = aria_label.unwrap_or_else(|| title.clone());
+    let close_aria = close_aria_label.unwrap_or_else(|| "Close".to_string());
     rsx! {
         div { class: "tf-modal-backdrop", onclick: move |_| on_close.call(()),
             div {
@@ -51,10 +53,9 @@ pub fn ModalFrame(
                         r#type: "button",
                         class: "icon-btn",
                         title: "Close",
-                        aria_label: "Close",
                         id: if automation_id.is_some() { Some("Button-Close-{title}".replace(" ", "-")) } else { None },
                         onclick: move |_| on_close.call(()),
-                        img { src: ICON_X, class: "icon-img", alt: "" }
+                        img { src: ICON_X, class: "icon-img", alt: "", aria_label: "{close_aria}" }
                     }
                 }
                 div { class: "tf-modal__divider tf-modal__divider--header" }

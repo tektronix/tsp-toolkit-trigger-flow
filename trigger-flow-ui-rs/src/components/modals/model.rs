@@ -90,6 +90,8 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
     rsx! {
         ModalFrame {
             title: "New Model",
+            aria_label: "New-Model-Settings",
+            close_aria_label: "Close-Model-Settings",
             automation_id: Some("Dialog-Model-Settings".to_string()),
             on_close: move |_| on_cancel.call(()),
             on_keydown: move |e: Event<KeyboardData>| {
@@ -136,6 +138,7 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
                     class: "action-btn",
                     disabled: !can_create,
                     id: "Button-Create-Model-Settings",
+                    aria_label: if can_create { "Create-Model-Settings" } else { "Create-Model-Settings-Disabled" },
                     title: "{create_title}",
                     onclick: move |_| submit(),
                     "Create"
@@ -201,6 +204,8 @@ pub fn EditModelModal(
     rsx! {
         ModalFrame {
             title: "Edit Model",
+            aria_label: "Edit-Model",
+            close_aria_label: "Close-Edit-Model",
             on_close: move |_| on_cancel.call(()),
             on_keydown: move |e: Event<KeyboardData>| {
                 if e.key() == Key::Enter {
@@ -237,6 +242,7 @@ pub fn EditModelModal(
                     class: "action-btn",
                     disabled: !can_save,
                     id: "Button-Save-Edit-Model",
+                    aria_label: if can_save { "Save-Edit-Model" } else { "Save-Edit-Model-Disabled" },
                     title: "{save_title}",
                     onclick: move |_| submit(),
                     "OK"

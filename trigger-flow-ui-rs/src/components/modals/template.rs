@@ -69,6 +69,7 @@ pub fn TemplateModal(
             title: "Template Model Selection",
             extra_class: "template-modal",
             aria_label: "Template-modal",
+            close_aria_label: "Close-Template-Modal",
             automation_id: Some("Dialog-Template-Modal".to_string()),
             on_close: move |_| on_cancel.call(()),
             p { class: "template-modal__message",

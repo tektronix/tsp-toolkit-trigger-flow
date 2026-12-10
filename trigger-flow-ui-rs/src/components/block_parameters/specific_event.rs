@@ -133,7 +133,9 @@ pub fn SpecificEvent(
     on_change: EventHandler<Value>,
 ) -> Element {
     rsx! {
-        div { class: if param.required { "specific-event required" } else { "specific-event" },
+        div {
+            class: if param.required { "specific-event required" } else { "specific-event" },
+            aria_label: "event-type-label",
             for row in rows.iter().filter(|r| !r.options.is_empty()) {
                 div { key: "{row.name}", class: "specific-event__row",
                     SimpleDropdown {

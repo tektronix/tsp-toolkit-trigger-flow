@@ -39,6 +39,20 @@ impl From<crate::services::store::ChannelOption> for ChoiceOption {
 
 const TEXTBOX_SPECIAL_CHARS: [char; 2] = ['"', '/'];
 
+fn automation_aria_label(
+    automation_id: &Option<String>,
+    disabled: bool,
+    disabled_suffix: &str,
+) -> Option<String> {
+    automation_id.as_ref().map(|id| {
+        if disabled {
+            format!("{id}{disabled_suffix}")
+        } else {
+            id.clone()
+        }
+    })
+}
+
 #[component]
 pub fn Textbox(
     #[props(default)] label: Option<String>,
@@ -52,6 +66,7 @@ pub fn Textbox(
     #[props(default)]
     error: Option<String>,
     #[props(default)] automation_id: Option<String>,
+    #[props(default)] host_aria_label: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let mut special_error = use_signal(|| None::<String>);
@@ -59,7 +74,7 @@ pub fn Textbox(
     let has_error = shown_error.is_some();
 
     rsx! {
-        div { class: "textbox",
+        div { class: "textbox", aria_label: host_aria_label,
             if let Some(label) = label {
                 label { class: if required { "textbox__label required" } else { "textbox__label" },
                     "{label}"
@@ -71,6 +86,7 @@ pub fn Textbox(
                 value: "{value}",
                 disabled,
                 id: automation_id.clone(),
+                aria_label: automation_aria_label(&automation_id, disabled, "-Disabled"),
                 maxlength: max_length.map(|m| m.to_string()),
                 placeholder: placeholder.unwrap_or_default(),
                 oninput: move |e| {
@@ -129,6 +145,7 @@ pub fn Dropdown(
                 class: select_class,
                 disabled,
                 id: automation_id.clone(),
+                aria_label: automation_aria_label(&automation_id, disabled, "-Disabled"),
                 value: "{selected}",
                 onchange: move |e| on_change.call(e.value()),
                 for opt in options.iter() {
@@ -137,6 +154,7 @@ pub fn Dropdown(
                         value: "{opt.value}",
                         selected: opt.value == selected,
                         disabled: opt.disabled,
+                        aria_label: "option-{opt.label}",
                         class: if invalid_option.as_deref() == Some(opt.value.as_str()) { "invalid-option" } else { "" },
                         "{opt.label}"
                     }
@@ -199,6 +217,7 @@ pub fn InputNumeric(
     #[props(default)] max: Option<f64>,
     #[props(default)] error: Option<String>,
     #[props(default)] automation_id: Option<String>,
+    #[props(default)] host_aria_label: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let display = format_numeric(&value, unit.as_deref());
@@ -207,7 +226,7 @@ pub fn InputNumeric(
     let unit_for_parse = unit.clone();
     let has_error = error.is_some();
     rsx! {
-        div { class: "input-numeric",
+        div { class: "input-numeric", aria_label: host_aria_label,
             if let Some(label) = label {
                 label { class: if required { "input-numeric__label required" } else { "input-numeric__label" },
                     "{label}"
@@ -219,6 +238,7 @@ pub fn InputNumeric(
                 value: "{display}",
                 disabled,
                 id: automation_id.clone(),
+                aria_label: automation_aria_label(&automation_id, disabled, "-Disabled"),
                 min: min.map(|m| m.to_string()),
                 max: max.map(|m| m.to_string()),
                 step: "any",
@@ -296,6 +316,7 @@ pub fn MultilineTextbox(
                 maxlength: "{max_length}",
                 disabled,
                 id: automation_id.clone(),
+                aria_label: automation_aria_label(&automation_id, disabled, "-Disabled"),
                 value: "{value}",
                 oninput: move |e| {
                     let mut text = e.value();
@@ -316,6 +337,7 @@ pub fn Checkbox(
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
     #[props(default)] automation_id: Option<String>,
+    #[props(default)] aria_label: Option<String>,
     on_change: EventHandler<bool>,
 ) -> Element {
     rsx! {
@@ -326,6 +348,9 @@ pub fn Checkbox(
                 checked,
                 id: automation_id.clone(),
                 disabled,
+                aria_label: aria_label.or_else(|| {
+                    automation_aria_label(&automation_id, disabled, " Disabled")
+                }),
                 onchange: move |e| on_change.call(e.checked()),
             }
             span { class: "checkbox__box" }
@@ -366,7 +391,13 @@ pub fn CheckboxGroup(
                                 key: "{opt.value}",
                                 label: opt.label.clone(),
                                 checked: is_checked,
-                                disabled: disabled || (opt.disabled && !is_checked),
+                                disabled: disabled || opt.disabled,
+                                automation_id: automation_id.as_ref().map(|id| {
+                                    format!("{id}-{}{}", opt.value, if disabled || opt.disabled { "-Disabled" } else { "" })
+                                }),
+                                aria_label: automation_id.as_ref().map(|id| {
+                                    format!("{id}-{}{}", opt.value, if disabled || opt.disabled { "-Disabled" } else { "" })
+                                }),
                                 on_change: move |checked: bool| {
                                     let mut next = selected.clone();
                                     if checked {
@@ -395,11 +426,15 @@ pub fn RadioButton(
     checked: bool,
     #[props(default)] disabled: bool,
     #[props(default)] automation_id: Option<String>,
+    #[props(default)] aria_label: Option<String>,
+    #[props(default)] host_aria_label: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let emit_value = value.clone();
     rsx! {
-        label { class: if disabled { "radio radio--disabled" } else { "radio" },
+        label {
+            class: if disabled { "radio radio--disabled" } else { "radio" },
+            aria_label: host_aria_label.clone(),
             input {
                 r#type: "radio",
                 class: "radio__input",
@@ -408,6 +443,13 @@ pub fn RadioButton(
                 id: automation_id.clone(),
                 checked,
                 disabled,
+                aria_label: aria_label.or_else(|| {
+                    if host_aria_label.is_some() {
+                        None
+                    } else {
+                        automation_aria_label(&automation_id, disabled, "-Disabled")
+                    }
+                }),
                 onchange: move |_| on_change.call(emit_value.clone()),
             }
             span { class: "radio__dot" }
@@ -445,6 +487,12 @@ pub fn RadioGroup(
                         value: opt.value.clone(),
                         checked: opt.value == selected,
                         disabled: disabled || opt.disabled,
+                        automation_id: automation_id.as_ref().map(|id| {
+                            format!("{id}-{}{}", opt.value, if disabled || opt.disabled { "-Disabled" } else { "" })
+                        }),
+                        aria_label: automation_id.as_ref().map(|id| {
+                            format!("{id}-{}{}", opt.value, if disabled || opt.disabled { "-Disabled" } else { "" })
+                        }),
                         on_change: move |v| on_change.call(v),
                     }
                 }
@@ -461,6 +509,7 @@ pub fn Toggle(
     selected: String,
     #[props(default)] disabled: bool,
     #[props(default)] required: bool,
+    #[props(default)] automation_id: Option<String>,
     on_change: EventHandler<String>,
 ) -> Element {
     let on_value = options.first().cloned().unwrap_or_else(|| "ON".into());
@@ -483,6 +532,7 @@ pub fn Toggle(
                     r#type: "button",
                     class: if is_on { "toggle__track on" } else { "toggle__track" },
                     role: "switch",
+                    aria_label: automation_aria_label(&automation_id, disabled, "-Disabled"),
                     aria_checked: if is_on { "true" } else { "false" },
                     disabled,
                     onclick: move |_| {

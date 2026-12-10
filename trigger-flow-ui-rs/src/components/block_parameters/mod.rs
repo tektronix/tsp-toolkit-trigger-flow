@@ -148,12 +148,46 @@ fn plan_reconcile(state: &AppState, block_id: &str) -> Vec<(String, Value)> {
 }
 
 fn number_value(raw: &str) -> Value {
-    raw.trim()
-        .parse::<f64>()
+    let raw = raw.trim();
+    if let Ok(value) = raw.parse::<i64>() {
+        return Value::from(value);
+    }
+    raw.parse::<f64>()
         .ok()
         .and_then(serde_json::Number::from_f64)
         .map(Value::Number)
         .unwrap_or(Value::Null)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn channel_selections_round_trip_without_changing_option_ids() {
+        for selected in [vec!["1"], vec!["1", "2"], vec!["2"], vec![], vec!["1", "2"]] {
+            let value = Value::Array(selected.iter().map(|v| number_value(v)).collect());
+            let serialized = serde_json::to_string(&value).unwrap();
+            let restored: Value = serde_json::from_str(&serialized).unwrap();
+            let channels = restored.as_array().unwrap();
+
+            assert_eq!(
+                channels.iter().map(value_to_string).collect::<Vec<_>>(),
+                selected
+            );
+            assert!(channels.iter().all(|v| v.as_u64().is_some()));
+        }
+    }
+
+    #[test]
+    fn numeric_inputs_keep_fractional_values_and_clear_to_null() {
+        assert_eq!(number_value(" 0.125 ").as_f64(), Some(0.125));
+        assert_eq!(number_value("1e-3").as_f64(), Some(0.001));
+        assert_eq!(number_value("-2").as_i64(), Some(-2));
+        assert_eq!(number_value("01").as_u64(), Some(1));
+        assert!(number_value("").is_null());
+        assert!(number_value("invalid").is_null());
+    }
 }
 
 #[component]
@@ -179,6 +213,7 @@ pub fn BlockParameters() -> Element {
                     p.value = value;
                 }
             }
+
             state.sync();
         }
     });
