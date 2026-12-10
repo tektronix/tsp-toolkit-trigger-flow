@@ -1390,11 +1390,16 @@ input.textbox--error:focus {
   gap: 10px;
 }
 
+.delay-list-table-wrap {
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 6px;
+  max-height: 280px;
+  overflow: auto;
+}
+
 .delay-list-table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid var(--vscode-editorWidget-border);
-  border-radius: 6px;
 }
 
 .delay-list-table th,

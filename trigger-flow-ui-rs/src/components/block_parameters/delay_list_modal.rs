@@ -106,33 +106,35 @@ pub fn DelayListModal(
                         error: if err.is_empty() { None } else { Some(err.clone()) },
                         on_change: on_count_change,
                     }
-                    table { class: "delay-list-table",
-                        thead {
-                            tr {
-                                th { "Index#" }
-                                th { "Delay Duration" }
+                    div { class: "delay-list-table-wrap",
+                        table { class: "delay-list-table",
+                            thead {
+                                tr {
+                                    th { "Index#" }
+                                    th { "Delay Duration" }
+                                }
                             }
-                        }
-                        tbody {
-                            for (i, duration) in rows.into_iter() {
-                                tr { key: "{i}",
-                                    td { "{i + 1}" }
-                                    td {
-                                        InputNumeric {
-                                            value: duration.map(|d| d.to_string()).unwrap_or_default(),
-                                            unit: "s",
-                                            automation_id: Some(format!("Input-Delay-Duration-{}", i + 1)),
-                                            host_aria_label: Some(format!("Delay duration for row {}", i + 1)),
-                                            on_change: move |raw: String| {
-                                                let parsed = raw.trim().parse::<f64>().ok();
-                                                {
-                                                    let mut d = durations.write();
-                                                    if i < d.len() {
-                                                        d[i] = parsed;
+                            tbody {
+                                for (i, duration) in rows.into_iter() {
+                                    tr { key: "{i}",
+                                        td { "{i + 1}" }
+                                        td {
+                                            InputNumeric {
+                                                value: duration.map(|d| d.to_string()).unwrap_or_default(),
+                                                unit: "s",
+                                                automation_id: Some(format!("Input-Delay-Duration-{}", i + 1)),
+                                                host_aria_label: Some(format!("Delay duration for row {}", i + 1)),
+                                                on_change: move |raw: String| {
+                                                    let parsed = raw.trim().parse::<f64>().ok();
+                                                    {
+                                                        let mut d = durations.write();
+                                                        if i < d.len() {
+                                                            d[i] = parsed;
+                                                        }
                                                     }
-                                                }
-                                                on_verify.call(value());
-                                            },
+                                                    on_verify.call(value());
+                                                },
+                                            }
                                         }
                                     }
                                 }
