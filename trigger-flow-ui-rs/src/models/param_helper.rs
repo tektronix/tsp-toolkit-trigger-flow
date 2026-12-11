@@ -31,6 +31,8 @@ pub const BLOCK_CATEGORIES: [(&str, &[&str]); 4] = [
             "source action skip",
             "source action step",
             "source action set",
+            "pulse action step",
+            "pulse action set",
             "source output",
         ],
     ),

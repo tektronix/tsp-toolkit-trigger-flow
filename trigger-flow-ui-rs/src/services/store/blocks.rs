@@ -281,3 +281,73 @@ impl AppState {
             .collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::palette::{canvas_svg_for, find_shape};
+    use crate::models::param_helper::find_block_category;
+    use crate::models::wire::Catalog;
+
+    #[test]
+    fn adds_pulse_palette_blocks_using_catalog_types() {
+        let catalog: Catalog = serde_json::from_value(serde_json::json!({
+            "blocks": {
+                "pulse action step": {
+                    "parameters": [
+                        {
+                            "name": "trigger_block_name",
+                            "type": "string",
+                            "default": "Pulse Action Step"
+                        },
+                        { "name": "channel_list", "type": "ChannelList" }
+                    ]
+                },
+                "pulse action set": {
+                    "parameters": [
+                        {
+                            "name": "trigger_block_name",
+                            "type": "string",
+                            "default": "Pulse Action Set"
+                        },
+                        { "name": "channel_list", "type": "ChannelList" }
+                    ]
+                }
+            }
+        }))
+        .expect("pulse catalog");
+        let mut state = AppState {
+            catalog: Some(catalog),
+            ..AppState::default()
+        };
+
+        for (id, kind, name) in [
+            ("node-1", "pulse action step", "Pulse Action Step"),
+            ("node-2", "pulse action set", "Pulse Action Set"),
+        ] {
+            let shape = find_shape(kind).expect("pulse palette shape");
+            assert!(state.add_block(
+                id,
+                shape.catalog_label,
+                BlockPosition::default(),
+                "MyTriggerModel",
+                None,
+            ));
+            let block = state.block(id).expect("created pulse block");
+            assert_eq!(block.kind, kind);
+            assert_eq!(block.trigger_block_name().as_deref(), Some(name));
+            assert!(block.param("channel_list").is_some());
+            assert!(canvas_svg_for(&block.kind).is_some());
+            assert_eq!(find_block_category(&block.kind), Some("actions"));
+        }
+
+        let request: Value =
+            serde_json::from_str(&state.evaluate_request().json_value).expect("evaluate payload");
+        let blocks = request["models"]["MyTriggerModel"]["blocks"]
+            .as_array()
+            .expect("serialized blocks");
+        assert_eq!(blocks.len(), 2);
+        assert_eq!(blocks[0]["type"], "pulse action step");
+        assert_eq!(blocks[1]["type"], "pulse action set");
+    }
+}

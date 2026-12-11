@@ -113,13 +113,13 @@ pub const SHAPES: &[PaletteItem] = &[
         "Action",
         "Action",
         "Action-SourceActionPulseStep",
-        "source action pulse step"
+        "pulse action step"
     ),
     shape!(
         "Action",
         "Action",
         "Action-SourceActionPulseSet",
-        "source action pulse set"
+        "pulse action set"
     ),
     shape!("Action", "Action", "Action-SourceOutput", "source output"),
     shape!("Branch", "Branch", "BranchBlock-Always", "always"),
