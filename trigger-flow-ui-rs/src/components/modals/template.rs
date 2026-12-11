@@ -108,7 +108,7 @@ pub fn TemplateModal(
                         r#type: "button",
                         class: "action-btn",
                         id: "Button-Create-Model-Settings",
-                        aria_label: "Create-Model-Settings",
+                        aria_label: if disable_create { "Create-Model-Settings-Disabled" } else { "Create-Model-Settings" },
                         title: "{create_reason}",
                         disabled: disable_create,
                         onclick: move |_| on_confirm.call(()),
