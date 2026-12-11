@@ -3,7 +3,9 @@
 use dioxus::prelude::*;
 
 use super::ModalFrame;
-use crate::components::controls::{ChoiceOption, Dropdown, MultilineTextbox, Textbox};
+use crate::components::controls::{
+    textbox_special_char_error, ChoiceOption, Dropdown, MultilineTextbox, Textbox,
+};
 use crate::services::store::{use_store, SlotOption};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -47,6 +49,8 @@ pub fn ModelModal(on_cancel: EventHandler<()>, on_create: EventHandler<NewModel>
     let trimmed = name().trim().to_string();
     let name_error = if trimmed.is_empty() {
         Some("Model name is required.".to_string())
+    } else if let Some(error) = textbox_special_char_error(&trimmed) {
+        Some(error)
     } else if existing.iter().any(|m| m == &trimmed) {
         Some(format!("A model named \"{trimmed}\" already exists."))
     } else {

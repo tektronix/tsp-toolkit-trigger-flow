@@ -39,6 +39,23 @@ impl From<crate::services::store::ChannelOption> for ChoiceOption {
 
 const TEXTBOX_SPECIAL_CHARS: [char; 2] = ['"', '/'];
 
+pub(crate) fn textbox_special_char_error(value: &str) -> Option<String> {
+    let found: Vec<char> = TEXTBOX_SPECIAL_CHARS
+        .iter()
+        .copied()
+        .filter(|c| value.contains(*c))
+        .collect();
+    if found.is_empty() {
+        None
+    } else {
+        let list: String = found.iter().map(|c| format!("{c} ")).collect();
+        Some(format!(
+            "Special characters not allowed: {}",
+            list.trim_end()
+        ))
+    }
+}
+
 fn automation_aria_label(
     automation_id: &Option<String>,
     disabled: bool,
@@ -91,20 +108,7 @@ pub fn Textbox(
                 placeholder: placeholder.unwrap_or_default(),
                 oninput: move |e| {
                     let text = e.value();
-                    let found: Vec<char> = TEXTBOX_SPECIAL_CHARS
-                        .iter()
-                        .copied()
-                        .filter(|c| text.contains(*c))
-                        .collect();
-                    if found.is_empty() {
-                        special_error.set(None);
-                    } else {
-                        let list: String = found.iter().map(|c| format!("{c} ")).collect();
-                        special_error
-                            .set(
-                                Some(format!("Special characters not allowed: {}", list.trim_end())),
-                            );
-                    }
+                    special_error.set(textbox_special_char_error(&text));
                     on_change.call(text);
                 },
             }
