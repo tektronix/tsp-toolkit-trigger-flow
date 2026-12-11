@@ -42,6 +42,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: clippy
+          targets: wasm32-unknown-unknown
       - uses: taiki-e/install-action@just
       - name: Lint
         run: |
@@ -197,8 +198,13 @@ jobs:
     steps:
       - uses: dtolnay/rust-toolchain@nightly
         with:
-          targets: ${{matrix.triple}}
+          targets: ${{matrix.triple}},wasm32-unknown-unknown
       - uses: taiki-e/install-action@just
+      - uses: taiki-e/install-action@cargo-binstall
+      - name: Install Dioxus CLI
+        # Prebuilt binary; if unavailable, `just build-release` falls back to `cargo install`.
+        continue-on-error: true
+        run: cargo binstall dioxus-cli@0.7.9 --no-confirm --locked
       - name: Checkout
         uses: actions/checkout@v4
       - name: Build
