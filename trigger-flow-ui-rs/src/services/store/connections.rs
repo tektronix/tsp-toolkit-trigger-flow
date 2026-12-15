@@ -156,7 +156,9 @@ impl AppState {
         } else if let Some(p) = output_param {
             (output_block_id, input_block_id, p)
         } else {
-            warn_connection("Connection ignored: neither endpoint supports a block-reference parameter.");
+            warn_connection(
+                "Connection ignored: neither endpoint supports a block-reference parameter.",
+            );
             return;
         };
 
@@ -166,7 +168,9 @@ impl AppState {
             .unwrap_or_else(|| source_id.to_string());
 
         if self.model_name_for_block(source_id) != self.model_name_for_block(target_id)
-             || !self.block_reference_options(target_id, param_name).contains(&source_value)
+            || !self
+                .block_reference_options(target_id, param_name)
+                .contains(&source_value)
         {
             warn_connection(&format!(
                 "Connection ignored: \"{source_value}\" is not an allowed reference for parameter \"{param_name}\"."
@@ -260,13 +264,7 @@ mod tests {
     }
 
     fn add_block(state: &mut AppState, id: &str, label: &str, model: &str) {
-        assert!(state.add_block(
-            id,
-            label,
-            BlockPosition::default(),
-            model,
-            None,
-        ));
+        assert!(state.add_block(id, label, BlockPosition::default(), model, None,));
     }
 
     #[test]
