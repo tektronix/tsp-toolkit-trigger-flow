@@ -22,6 +22,13 @@ impl Side {
     }
 }
 
+fn warn_connection(message: &str) {
+    #[cfg(target_arch = "wasm32")]
+    web_sys::console::warn_1(&message.into());
+    #[cfg(not(target_arch = "wasm32"))]
+    eprintln!("{message}");
+}
+
 impl AppState {
     /// Side on which a block's input port lives, based on which link parameter
     /// its catalog entry defines.
@@ -149,10 +156,7 @@ impl AppState {
         } else if let Some(p) = output_param {
             (output_block_id, input_block_id, p)
         } else {
-            web_sys::console::warn_1(
-                &"Connection ignored: neither endpoint supports a block-reference parameter."
-                    .into(),
-            );
+            warn_connection("Connection ignored: neither endpoint supports a block-reference parameter.");
             return;
         };
 
@@ -160,6 +164,15 @@ impl AppState {
             .block(source_id)
             .and_then(|b| b.trigger_block_name())
             .unwrap_or_else(|| source_id.to_string());
+
+        if self.model_name_for_block(source_id) != self.model_name_for_block(target_id)
+             || !self.block_reference_options(target_id, param_name).contains(&source_value)
+        {
+            warn_connection(&format!(
+                "Connection ignored: \"{source_value}\" is not an allowed reference for parameter \"{param_name}\"."
+            ));
+            return;
+        }
 
         self.remove_incoming_connections(target_id);
         self.update_block_parameter_value(target_id, param_name, Value::String(source_value));
@@ -194,5 +207,127 @@ impl AppState {
         } else {
             self.selected_connections = vec![id.to_string()];
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::wire::{BlockPosition, Catalog};
+
+    fn state_with_catalog() -> AppState {
+        let catalog: Catalog = serde_json::from_value(serde_json::json!({
+            "blocks": {
+                "reset branch counter": {
+                    "parameters": [
+                        {
+                            "name": "trigger_block_name",
+                            "type": "string",
+                            "default": "Reset Branch Counter"
+                        },
+                        {
+                            "name": "reset_branch_count_block_name",
+                            "type": "BlockReference",
+                            "default": "unknown"
+                        }
+                    ]
+                },
+                "< loop counter": {
+                    "parameters": [
+                        {
+                            "name": "trigger_block_name",
+                            "type": "string",
+                            "default": "Loop Counter"
+                        }
+                    ]
+                },
+                "measure": {
+                    "parameters": [
+                        {
+                            "name": "trigger_block_name",
+                            "type": "string",
+                            "default": "Measure"
+                        }
+                    ]
+                }
+            }
+        }))
+        .expect("test catalog");
+        AppState {
+            catalog: Some(catalog),
+            ..AppState::default()
+        }
+    }
+
+    fn add_block(state: &mut AppState, id: &str, label: &str, model: &str) {
+        assert!(state.add_block(
+            id,
+            label,
+            BlockPosition::default(),
+            model,
+            None,
+        ));
+    }
+
+    #[test]
+    fn accepts_allowed_loop_counter_source() {
+        let mut state = state_with_catalog();
+        add_block(&mut state, "counter", "< loop counter", "model");
+        add_block(&mut state, "reset", "reset branch counter", "model");
+
+        state.create_connection("counter", "reset");
+
+        assert_eq!(
+            state
+                .block("reset")
+                .and_then(|block| block.param("reset_branch_count_block_name"))
+                .map(|parameter| parameter.value_string())
+                .as_deref(),
+            Some("Loop Counter")
+        );
+        assert_eq!(state.connections.len(), 1);
+        assert_eq!(state.connections[0].source_block_id(), "counter");
+        assert_eq!(state.connections[0].target_block_id(), "reset");
+    }
+
+    #[test]
+    fn rejects_disallowed_source_without_replacing_existing_connection() {
+        let mut state = state_with_catalog();
+        add_block(&mut state, "counter", "< loop counter", "model");
+        add_block(&mut state, "measure", "measure", "model");
+        add_block(&mut state, "reset", "reset branch counter", "model");
+        state.create_connection("counter", "reset");
+        let existing_connections = state.connections.clone();
+
+        state.create_connection("measure", "reset");
+
+        assert_eq!(
+            state
+                .block("reset")
+                .and_then(|block| block.param("reset_branch_count_block_name"))
+                .map(|parameter| parameter.value_string())
+                .as_deref(),
+            Some("Loop Counter")
+        );
+        assert_eq!(state.connections, existing_connections);
+    }
+
+    #[test]
+    fn rejects_source_from_another_model() {
+        let mut state = state_with_catalog();
+        add_block(&mut state, "measure", "measure", "other-model");
+        add_block(&mut state, "reset", "reset branch counter", "model");
+
+        state.create_connection("measure", "reset");
+
+        assert_eq!(
+            state
+                .block("reset")
+                .and_then(|block| block.param("reset_branch_count_block_name"))
+                .map(|parameter| parameter.value_string())
+                .as_deref(),
+            Some(BLOCK_REFERENCE_UNKNOWN_VALUE)
+        );
+        assert!(state.connections.is_empty());
     }
 }
