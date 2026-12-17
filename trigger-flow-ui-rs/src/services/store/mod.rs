@@ -157,13 +157,19 @@ impl AppState {
             .find(|m| m.blocks.iter().any(|b| b.block_id == block_id))
     }
 
-    pub fn find_block_by_name(&self, name: &str) -> Option<&CanvasBlock> {
+    /// Finds a block by name within the model that owns `referencing_block_id`.
+    /// Names are only unique per model, so other models are never searched.
+    pub fn find_block_by_name(
+        &self,
+        name: &str,
+        referencing_block_id: &str,
+    ) -> Option<&CanvasBlock> {
         if name.is_empty() {
             return None;
         }
-        self.models
-            .values()
-            .flat_map(|m| m.blocks.iter())
+        self.model_for_block(referencing_block_id)?
+            .blocks
+            .iter()
             .find(|b| b.trigger_block_name().as_deref() == Some(name))
     }
 

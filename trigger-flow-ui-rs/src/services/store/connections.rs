@@ -74,7 +74,7 @@ impl AppState {
                     if source_name.is_empty() || source_name == BLOCK_REFERENCE_UNKNOWN_VALUE {
                         continue;
                     }
-                    if let Some(source) = self.find_block_by_name(source_name) {
+                    if let Some(source) = self.find_block_by_name(source_name, &target.block_id) {
                         pairs.push((source.block_id.clone(), target.block_id.clone()));
                     }
                 }
@@ -188,7 +188,10 @@ impl AppState {
         self.remove_incoming_connections(block_id);
         self.update_block_parameter_value(block_id, param_name, Value::String(value.to_string()));
         if value != BLOCK_REFERENCE_UNKNOWN_VALUE && !value.is_empty() {
-            if let Some(source) = self.find_block_by_name(value).map(|b| b.block_id.clone()) {
+            if let Some(source) = self
+                .find_block_by_name(value, block_id)
+                .map(|b| b.block_id.clone())
+            {
                 self.add_connection_by_block_ids(&source, block_id);
             }
         }
@@ -308,6 +311,30 @@ mod tests {
             Some("Loop Counter")
         );
         assert_eq!(state.connections, existing_connections);
+    }
+
+    #[test]
+    fn set_block_reference_connects_to_same_named_block_in_own_model() {
+        let mut state = state_with_catalog();
+        add_block(&mut state, "other-counter", "< loop counter", "other-model");
+        add_block(&mut state, "counter", "< loop counter", "model");
+        add_block(&mut state, "reset", "reset branch counter", "model");
+        state.update_block_parameter_value(
+            "other-counter",
+            "trigger_block_name",
+            Value::String("Loop Counter".into()),
+        );
+        state.update_block_parameter_value(
+            "counter",
+            "trigger_block_name",
+            Value::String("Loop Counter".into()),
+        );
+
+        state.set_block_reference("reset", "reset_branch_count_block_name", "Loop Counter");
+
+        assert_eq!(state.connections.len(), 1);
+        assert_eq!(state.connections[0].source_block_id(), "counter");
+        assert_eq!(state.connections[0].target_block_id(), "reset");
     }
 
     #[test]
