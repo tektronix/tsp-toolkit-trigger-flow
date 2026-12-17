@@ -25,9 +25,6 @@ const MIN_ZOOM: f64 = 0.25;
 const MAX_ZOOM: f64 = 3.0;
 const ZOOM_STEP: f64 = 1.1;
 
-/// Ask the canvas to scroll a model's section to the left edge of the view.
-pub static FOCUS_SECTION: GlobalSignal<Option<String>> = Signal::global(|| None);
-
 /// A palette drop that still needs user input (a model or template
 /// selections) before it can be materialised.
 #[derive(Clone, Debug, PartialEq)]
@@ -188,18 +185,6 @@ pub fn Canvas(
         if !updates.is_empty() {
             store.write().set_block_positions(&updates);
         }
-    });
-
-    use_effect(move || {
-        let Some(model) = FOCUS_SECTION.read().clone() else {
-            return;
-        };
-        let sections = layout.peek();
-        if let Some(section) = sections.iter().find(|s| s.model_name == model) {
-            let mut v = view.write();
-            v.pan.0 = -section.x * v.zoom;
-        }
-        *FOCUS_SECTION.write() = None;
     });
 
     // Client -> canvas coordinate conversion.

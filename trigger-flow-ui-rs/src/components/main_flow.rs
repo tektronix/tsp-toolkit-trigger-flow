@@ -4,9 +4,7 @@
 use dioxus::prelude::*;
 
 use crate::components::block_parameters::BlockParameters;
-use crate::components::canvas::{
-    complete_drop, template_group_count, Canvas, PendingDrop, FOCUS_SECTION,
-};
+use crate::components::canvas::{complete_drop, template_group_count, Canvas, PendingDrop};
 use crate::components::controls::Banner;
 use crate::components::modals::{
     EditModelModal, ModelModal, ModelSettingsModal, NewModel, TemplateModal,
@@ -113,7 +111,6 @@ pub fn MainFlow() -> Element {
             }
             Some(ModelModalIntent::Standalone) | None => {}
         }
-        *FOCUS_SECTION.write() = Some(created);
     };
 
     let on_model_cancel = move |_| {
