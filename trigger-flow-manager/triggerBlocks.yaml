@@ -555,7 +555,7 @@ blocks:
       - name: event
         type: EventList
         required: true
-      - name: Clear
+      - name: clear
         type: ClearType
         required: false
         options:
@@ -563,7 +563,7 @@ blocks:
             value: ENTER
           - label: Never
             value: NEVER
-      - name: Logic
+      - name: logic
         type: LogicType
         required: false
         options:
