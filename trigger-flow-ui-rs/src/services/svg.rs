@@ -242,7 +242,7 @@ pub fn visible_groups(block: &CanvasBlock) -> HashSet<String> {
         }
         "wait on event" => {
             let logic = block
-                .param("logic")
+                .param("Logic")
                 .and_then(|p| p.value.as_str())
                 .map(|l| if l == "AND" { "EventsAny" } else { "EventsAll" });
             let Some(logic) = logic else {
