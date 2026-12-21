@@ -356,6 +356,11 @@ pub fn render_block_svg(svg: &str, block_id: &str, visible: &HashSet<String>) ->
 
         let mut rewritten = tag.to_string();
         if let Some(id) = id {
+            let block_id = block_id
+                 .replace('&', "&amp;")
+                 .replace('"', "&quot;")
+                 .replace('<', "&lt;")
+                 .replace('>', "&gt;");
             rewritten = rewritten.replacen(
                 &format!("id=\"{id}\""),
                 &format!("id=\"{block_id}+{id}\""),

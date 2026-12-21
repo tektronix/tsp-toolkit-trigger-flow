@@ -110,12 +110,11 @@ impl AppState {
         self.models.clear();
         let mut next = IndexMap::new();
         for (index, (name, model)) in models.iter().enumerate() {
-            let mut blocks: Vec<CanvasBlock> = model
+            let blocks: Vec<CanvasBlock> = model
                 .blocks
                 .iter()
                 .map(|item| self.restore_block(item))
                 .collect();
-            sort_blocks_by_position(&mut blocks);
             next.insert(
                 name.clone(),
                 EditorModel {
@@ -262,19 +261,4 @@ fn strip_trailing_number(name: &str) -> &str {
         Some((base, tail)) if !tail.is_empty() && tail.chars().all(|c| c.is_ascii_digit()) => base,
         _ => name,
     }
-}
-
-pub(super) fn sort_blocks_by_position(blocks: &mut [CanvasBlock]) {
-    blocks.sort_by(|a, b| {
-        a.position
-            .y
-            .partial_cmp(&b.position.y)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then(
-                a.position
-                    .x
-                    .partial_cmp(&b.position.x)
-                    .unwrap_or(std::cmp::Ordering::Equal),
-            )
-    });
 }
