@@ -574,9 +574,9 @@ blocks:
     syntax: >-
       slot[{{slot_index}}].trigger.model.addblock.wait("{{trigger_model_name}}",
       "{{trigger_block_name}}"{{#if event.[0].type}},
-      {{> (lookup event.[0] "type") event.[0].params}}{{/if}}{{#if clear}},
-      slot[{{slot_index}}].trigger.model.CLEAR_{{clear}}{{/if}}{{#if event.[1].type}}{{#if logic}},
-      slot[{{slot_index}}].trigger.model.WAIT_{{logic}}{{/if}}{{/if}}{{#each event}}{{#unless @first}}{{#if this.type}},
+      {{> (lookup event.[0] "type") event.[0].params}}{{/if}}{{#if Clear}},
+      slot[{{slot_index}}].trigger.model.CLEAR_{{Clear}}{{/if}}{{#if event.[1].type}}{{#if Logic}},
+      slot[{{slot_index}}].trigger.model.WAIT_{{Logic}}{{/if}}{{/if}}{{#each event}}{{#unless @first}}{{#if this.type}},
       {{> (lookup this "type") this.params}}{{/if}}{{/unless}}{{/each}})
     description: >-
       The wait block causes the trigger model to stop and wait for an event or

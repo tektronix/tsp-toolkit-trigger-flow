@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{app_title}</title>
+    <!-- kic-trigger-flow rewrites href="/src=" to absolute URLs when it serves
+         this page, so the base tag makes every runtime-relative fetch
+         (shape SVGs, stylesheet) resolve against the local server. -->
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {style_include}
+  </head>
+  <body>
+    <div id="main"></div>
+  </body>
+</html>
