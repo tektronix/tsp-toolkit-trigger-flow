@@ -62,8 +62,8 @@ export class TriggerFlowDataService {
       // parameters panel does not silently rebind to an unrelated recalled
       // block.
       this.canvasBlocksService.clearSelectedBlock();
-      
-      if (payload.catalog) 
+
+      if (payload.catalog)
         this.catalog.set(payload.catalog);
 
       // if (!this.initialPayloadSnapshot) {

@@ -1365,7 +1365,7 @@ export class Canvas implements AfterViewInit {
           ) {
             const type = event_id.value?.type;
             if (type) {
-              showGroupSelectors.push('Event1');
+              showGroupSelectors.push(`${node.blockId}+Event1`);
               showGroupSelectors.push(
                 ...this.svgVisibleGroupsFromActualParams(type, event_id.value, `${node.blockId}+Event1`),
               );
